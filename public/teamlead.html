@@ -8,10 +8,14 @@
     <meta http-equiv="Expires" content="0">
     <title>Team Lead Dashboard - Real_Crm</title>
     <script>
-        function enforceTeamLeadSession() {
+        function isAuthenticatedTeamLead() {
             const user = sessionStorage.getItem('crm_username');
             const role = sessionStorage.getItem('crm_role');
-            if (!user || !user.trim() || role !== 'teamlead') {
+            return Boolean(user && user.trim() && role === 'teamlead');
+        }
+
+        function enforceTeamLeadSession() {
+            if (!isAuthenticatedTeamLead()) {
                 sessionStorage.clear();
                 localStorage.removeItem('crm_username');
                 localStorage.removeItem('crm_role');
@@ -19,19 +23,22 @@
             }
         }
 
+        // Immediate guard before body renders
         enforceTeamLeadSession();
 
+        // Clear session on page leave/hide
         window.addEventListener('pagehide', () => {
             sessionStorage.clear();
         });
 
+        // Re-check when Chrome restores from bfcache (<- or ->)
         window.addEventListener('pageshow', (event) => {
-            if (event.persisted) {
+            if (event.persisted || !isAuthenticatedTeamLead()) {
                 sessionStorage.clear();
+                localStorage.removeItem('crm_username');
+                localStorage.removeItem('crm_role');
                 window.location.replace('/');
-                return;
             }
-            enforceTeamLeadSession();
         });
     </script>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -270,6 +277,7 @@
         }
 
         async function fetchDashboardData() {
+            if (!isAuthenticatedTeamLead()) return;
             try {
                 const res = await fetch('/api/members');
                 const data = await res.json();
