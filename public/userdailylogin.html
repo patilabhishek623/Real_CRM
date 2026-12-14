@@ -3,7 +3,47 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>Daily Attendance & Time Tracker - Real_Crm</title>
+    <script>
+        function getMemberSessionUser() {
+            const sUser = (sessionStorage.getItem('crm_username') || '').trim();
+            const sRole = (sessionStorage.getItem('crm_role') || '').trim().toLowerCase();
+            if (sUser) {
+                if (sRole === 'teamlead') return '';
+                return sUser;
+            }
+
+            const lUser = (localStorage.getItem('crm_username') || '').trim();
+            const lRole = (localStorage.getItem('crm_role') || '').trim().toLowerCase();
+            if (lUser && lRole !== 'teamlead') {
+                sessionStorage.setItem('crm_username', lUser);
+                if (lRole) sessionStorage.setItem('crm_role', lRole);
+                return lUser;
+            }
+
+            return '';
+        }
+
+        function enforceMemberSession() {
+            const user = getMemberSessionUser();
+            if (!user) {
+                window.location.replace('/');
+                return '';
+            }
+            return user;
+        }
+
+        const ACTIVE_MEMBER_USER = enforceMemberSession();
+
+        window.addEventListener('pageshow', (event) => {
+            if (event.persisted || !getMemberSessionUser()) {
+                window.location.replace('/');
+            }
+        });
+    </script>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -70,13 +110,13 @@
 
             <!-- Action Buttons Grid -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-slate-200">
-                <button onclick="handlePunchIn()" id="punchInBtn" class="w-full py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl transition shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 cursor-pointer">
+                <button type="button" onclick="handlePunchIn()" id="punchInBtn" class="w-full py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl transition shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 cursor-pointer">
                     <i class="fa-solid fa-right-to-bracket"></i> Punch In
                 </button>
-                <button onclick="handleBreakToggle()" id="breakBtn" disabled class="w-full py-3.5 px-4 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl transition shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 opacity-50 cursor-not-allowed">
+                <button type="button" onclick="handleBreakToggle()" id="breakBtn" disabled class="w-full py-3.5 px-4 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl transition shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 opacity-50 cursor-not-allowed">
                     <i class="fa-solid fa-mug-hot" id="breakIcon"></i> <span id="breakBtnText">Start Break</span>
                 </button>
-                <button onclick="handlePunchOut()" id="punchOutBtn" disabled class="w-full py-3.5 px-4 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl transition shadow-lg shadow-rose-600/20 flex items-center justify-center gap-2 opacity-50 cursor-not-allowed">
+                <button type="button" onclick="handlePunchOut()" id="punchOutBtn" disabled class="w-full py-3.5 px-4 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl transition shadow-lg shadow-rose-600/20 flex items-center justify-center gap-2 opacity-50 cursor-not-allowed">
                     <i class="fa-solid fa-right-from-bracket"></i> Punch Out
                 </button>
             </div>
@@ -118,15 +158,13 @@
         setInterval(updateClock, 1000);
         updateClock();
 
-        const currentUsername = localStorage.getItem('crm_username');
-        if (!currentUsername) {
-            window.location.href = '/';
-        }
+        const currentUsername = ACTIVE_MEMBER_USER || getMemberSessionUser();
 
         let currentAttendance = null;
         let timerInterval = null;
 
         async function fetchAttendanceStatus() {
+            if (!currentUsername) return;
             try {
                 const res = await fetch(`/api/attendance/${encodeURIComponent(currentUsername)}`);
                 const data = await res.json();
@@ -137,6 +175,7 @@
                 }
             } catch (err) {
                 console.error('Error fetching attendance:', err);
+                showToast('Error loading attendance data', 'error');
             }
         }
 
@@ -211,7 +250,7 @@
                 if (!currentAttendance || !currentAttendance.punchIn || currentAttendance.isOnBreak) return;
                 const punchInTime = new Date(currentAttendance.punchIn).getTime();
                 const now = new Date().getTime();
-                const totalElapsedMs = (now - punchInTime) - (currentAttendance.totalBreakMs || 0);
+                const totalElapsedMs = Math.max(0, (now - punchInTime) - (currentAttendance.totalBreakMs || 0));
                 
                 const seconds = Math.floor((totalElapsedMs / 1000) % 60);
                 const minutes = Math.floor((totalElapsedMs / (1000 * 60)) % 60);
@@ -226,7 +265,7 @@
             if (!att.punchIn || !att.punchOut) return;
             const start = new Date(att.punchIn).getTime();
             const end = new Date(att.punchOut).getTime();
-            const totalMs = (end - start) - (att.totalBreakMs || 0);
+            const totalMs = Math.max(0, (end - start) - (att.totalBreakMs || 0));
             const seconds = Math.floor((totalMs / 1000) % 60);
             const minutes = Math.floor((totalMs / (1000 * 60)) % 60);
             const hours = Math.floor(totalMs / (1000 * 60 * 60));
@@ -236,9 +275,8 @@
 
         async function handlePunchIn() {
             try {
-                // Pass client's local time string to ensure accurate local timestamp storage
                 const clientTime = new Date().toISOString();
-                const res = await fetch(`/api/attendance/punch-in`, {
+                const res = await fetch('/api/attendance/punch-in', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ username: currentUsername, clientTime })
@@ -248,7 +286,7 @@
                     showToast('Successfully punched in!', 'success');
                     fetchAttendanceStatus();
                 } else {
-                    showToast(data.message, 'error');
+                    showToast(data.message || 'Unable to punch in', 'error');
                 }
             } catch (err) {
                 showToast('Error connecting to server', 'error');
@@ -257,17 +295,18 @@
 
         async function handlePunchOut() {
             try {
-                const res = await fetch(`/api/attendance/punch-out`, {
+                const clientTime = new Date().toISOString();
+                const res = await fetch('/api/attendance/punch-out', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username: currentUsername })
+                    body: JSON.stringify({ username: currentUsername, clientTime })
                 });
                 const data = await res.json();
                 if (data.success) {
                     showToast('Successfully punched out!', 'success');
                     fetchAttendanceStatus();
                 } else {
-                    showToast(data.message, 'error');
+                    showToast(data.message || 'Unable to punch out', 'error');
                 }
             } catch (err) {
                 showToast('Error connecting to server', 'error');
@@ -275,17 +314,21 @@
         }
 
         async function handleBreakToggle() {
+            if (!currentAttendance) return;
             const endpoint = currentAttendance.isOnBreak ? '/api/attendance/stop-break' : '/api/attendance/start-break';
             try {
+                const clientTime = new Date().toISOString();
                 const res = await fetch(endpoint, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username: currentUsername })
+                    body: JSON.stringify({ username: currentUsername, clientTime })
                 });
                 const data = await res.json();
                 if (data.success) {
                     showToast(currentAttendance.isOnBreak ? 'Break ended. Welcome back!' : 'Break started.', 'success');
                     fetchAttendanceStatus();
+                } else {
+                    showToast(data.message || 'Error toggling break', 'error');
                 }
             } catch (err) {
                 showToast('Error toggling break', 'error');
@@ -306,7 +349,7 @@
                 
                 let workStr = '-';
                 if (h.punchIn && h.punchOut) {
-                    const dur = (new Date(h.punchOut) - new Date(h.punchIn)) - (h.totalBreakMs || 0);
+                    const dur = Math.max(0, (new Date(h.punchOut) - new Date(h.punchIn)) - (h.totalBreakMs || 0));
                     const hrs = Math.floor(dur / (1000 * 60 * 60));
                     const mins = Math.floor((dur / (1000 * 60)) % 60);
                     workStr = `${hrs}h ${mins}m`;
