@@ -89,22 +89,16 @@
             clearCrmSession();
             const form = document.getElementById('loginForm');
             if (form) form.reset();
-            document.getElementById('username').value = '';
-            document.getElementById('password').value = '';
-            document.getElementById('error').textContent = '';
+            const u = document.getElementById('username');
+            const p = document.getElementById('password');
+            const err = document.getElementById('error');
+            if (u) u.value = '';
+            if (p) p.value = '';
+            if (err) err.textContent = '';
         }
 
-        // 1. Wipe session immediately on landing
         resetLoginState();
 
-        // 2. Trap Chrome Back/Forward button (<- / ->) so it cannot bypass or restore cached state
-        history.pushState(null, '', location.href);
-        window.addEventListener('popstate', () => {
-            resetLoginState();
-            history.pushState(null, '', location.href);
-        });
-
-        // 3. Wipe session if restored from Chrome's Back-Forward Cache (bfcache)
         window.addEventListener('pageshow', (event) => {
             resetLoginState();
             if (event.persisted) {
@@ -112,7 +106,6 @@
             }
         });
 
-        // 4. Clear session when leaving or closing the page
         window.addEventListener('pagehide', clearCrmSession);
 
         document.getElementById('loginForm').addEventListener('submit', async (e) => {
@@ -126,7 +119,6 @@
             const password = passwordInput.value.trim();
             errorDiv.textContent = '';
 
-            // Block login strictly if username or password is empty
             if (!username || !password) {
                 clearCrmSession();
                 errorDiv.textContent = 'Both username and password are required to sign in.';
@@ -145,7 +137,6 @@
                 });
                 const data = await response.json();
 
-                // Verify response is valid and contains non-empty user + allowed role
                 if (
                     response.ok &&
                     data &&
