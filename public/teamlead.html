@@ -11,12 +11,13 @@
         function isAuthenticatedTeamLead() {
             const user = sessionStorage.getItem('crm_username');
             const role = sessionStorage.getItem('crm_role');
-            return Boolean(user && user.trim() && role === 'teamlead');
+            return Boolean(user && user.trim() && role && role.trim().toLowerCase() === 'teamlead');
         }
 
         function enforceTeamLeadSession() {
             if (!isAuthenticatedTeamLead()) {
-                sessionStorage.clear();
+                sessionStorage.removeItem('crm_username');
+                sessionStorage.removeItem('crm_role');
                 localStorage.removeItem('crm_username');
                 localStorage.removeItem('crm_role');
                 window.location.replace('/');
@@ -26,17 +27,11 @@
         // Immediate guard before body renders
         enforceTeamLeadSession();
 
-        // Clear session on page leave/hide
-        window.addEventListener('pagehide', () => {
-            sessionStorage.clear();
-        });
-
         // Re-check when Chrome restores from bfcache (<- or ->)
         window.addEventListener('pageshow', (event) => {
             if (event.persisted || !isAuthenticatedTeamLead()) {
-                sessionStorage.clear();
-                localStorage.removeItem('crm_username');
-                localStorage.removeItem('crm_role');
+                sessionStorage.removeItem('crm_username');
+                sessionStorage.removeItem('crm_role');
                 window.location.replace('/');
             }
         });
