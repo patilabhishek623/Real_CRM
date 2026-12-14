@@ -8,30 +8,38 @@
     <meta http-equiv="Expires" content="0">
     <title>Team Member Dashboard - Real_Crm</title>
     <script>
-        function isValidMemberSession() {
-            const user = sessionStorage.getItem('crm_username');
-            const role = sessionStorage.getItem('crm_role');
-            return Boolean(user && user.trim() && role && role.trim().toLowerCase() === 'teammember');
+        function getMemberSessionUser() {
+            const sUser = (sessionStorage.getItem('crm_username') || '').trim();
+            const sRole = (sessionStorage.getItem('crm_role') || '').trim().toLowerCase();
+            if (sUser) {
+                if (sRole === 'teamlead') return '';
+                return sUser;
+            }
+
+            const lUser = (localStorage.getItem('crm_username') || '').trim();
+            const lRole = (localStorage.getItem('crm_role') || '').trim().toLowerCase();
+            if (lUser && lRole !== 'teamlead') {
+                sessionStorage.setItem('crm_username', lUser);
+                if (lRole) sessionStorage.setItem('crm_role', lRole);
+                return lUser;
+            }
+
+            return '';
         }
 
         function enforceMemberSession() {
-            if (!isValidMemberSession()) {
-                sessionStorage.removeItem('crm_username');
-                sessionStorage.removeItem('crm_role');
-                localStorage.removeItem('crm_username');
-                localStorage.removeItem('crm_role');
+            const user = getMemberSessionUser();
+            if (!user) {
                 window.location.replace('/');
+                return '';
             }
+            return user;
         }
 
-        enforceMemberSession();
+        const ACTIVE_MEMBER_USER = enforceMemberSession();
 
         window.addEventListener('pageshow', (event) => {
-            if (event.persisted || !isValidMemberSession()) {
-                sessionStorage.removeItem('crm_username');
-                sessionStorage.removeItem('crm_role');
-                localStorage.removeItem('crm_username');
-                localStorage.removeItem('crm_role');
+            if (event.persisted || !getMemberSessionUser()) {
                 window.location.replace('/');
             }
         });
@@ -573,11 +581,7 @@
         setInterval(updateClock, 1000);
         updateClock();
 
-        const currentUsername = sessionStorage.getItem('crm_username');
-        if (!isValidMemberSession()) {
-            enforceMemberSession();
-        }
-
+        const currentUsername = ACTIVE_MEMBER_USER || getMemberSessionUser();
         const safeUser = currentUsername || 'Member';
         document.getElementById('usernameDisplay').textContent = safeUser;
         document.getElementById('headerUserName').textContent = safeUser;
@@ -593,10 +597,7 @@
         let activeFeedFilter = 'all';
 
         async function loadDashboardData() {
-            if (!isValidMemberSession()) {
-                enforceMemberSession();
-                return;
-            }
+            if (!currentUsername) return;
             try {
                 const resTasks = await fetch(`/api/member-tasks/${encodeURIComponent(currentUsername)}`);
                 const dataTasks = await resTasks.json();
