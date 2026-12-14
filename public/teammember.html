@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="h-full bg-slate-50">
+<html lang="en" class="h-full bg-[#f4f7f6]">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
@@ -12,12 +12,12 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
                     },
                     colors: {
                         brand: {
-                            50: '#f0fdf4',
-                            100: '#dcfce7',
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
                             500: '#10b981',
                             600: '#059669',
                             700: '#047857',
@@ -30,35 +30,57 @@
         }
     </script>
     <!-- Inter Font & FontAwesome Icons -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
         body {
-            font-family: 'Inter', sans-serif;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
             -webkit-tap-highlight-color: transparent;
-            background-color: #f8fafc;
+            background-color: #f4f7f6;
+            background-image: radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.06) 0px, transparent 50%),
+                              radial-gradient(at 100% 0%, rgba(13, 148, 136, 0.06) 0px, transparent 50%);
         }
-        .corporate-card {
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.04), 0 1px 3px -1px rgba(15, 23, 42, 0.02);
+        }
+        .kpi-card {
             background: #ffffff;
             border: 1px solid #e2e8f0;
-            box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.03);
-            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+            box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.03);
+            transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
         }
-        .corporate-card-interactive:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.07), 0 4px 10px -3px rgba(15, 23, 42, 0.04);
+        .kpi-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.08), 0 4px 8px -4px rgba(15, 23, 42, 0.04);
             border-color: #cbd5e1;
         }
-        .corporate-card-interactive:active {
-            transform: scale(0.99);
+        .action-tile {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
         }
-        /* Custom subtle scrollbar for desktop feed */
+        .action-tile:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -6px rgba(15, 23, 42, 0.08);
+            border-color: #10b981;
+        }
+        .action-tile:active {
+            transform: scale(0.985);
+        }
+        .nav-link {
+            transition: all 0.18s ease;
+        }
         .custom-scrollbar::-webkit-scrollbar {
-            width: 6px;
+            width: 5px;
         }
         .custom-scrollbar::-webkit-scrollbar-track {
-            background: #f1f5f9;
-            border-radius: 9999px;
+            background: transparent;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb {
             background: #cbd5e1;
@@ -71,56 +93,56 @@
 </head>
 <body class="min-h-full text-slate-800 flex flex-col selection:bg-emerald-600 selection:text-white relative pb-24 lg:pb-10">
 
-    <!-- Subtle Top Ambient Glow -->
-    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
-        <div class="absolute -top-48 -left-48 w-[32rem] h-[32rem] bg-emerald-500/[0.06] rounded-full blur-3xl"></div>
-        <div class="absolute top-1/4 -right-48 w-[32rem] h-[32rem] bg-teal-500/[0.06] rounded-full blur-3xl"></div>
-    </div>
-
-    <!-- Top Corporate Navigation Bar -->
-    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-50">
-        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-3">
-            <!-- Brand & Clock -->
-            <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 sm:w-11 sm:h-11 bg-gradient-to-tr from-emerald-600 to-teal-600 rounded-xl flex items-center justify-center text-white shadow-md shadow-emerald-600/20 flex-shrink-0">
+    <!-- Top Corporate Header -->
+    <header class="bg-white/90 backdrop-blur-xl border-b border-slate-200/80 sticky top-0 z-50">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[74px] flex items-center justify-between gap-3">
+            <!-- Brand Identity & Live Time -->
+            <div class="flex items-center gap-3.5 min-w-0">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 bg-gradient-to-br from-emerald-600 via-emerald-500 to-teal-600 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-emerald-600/25 ring-1 ring-emerald-400/30 flex-shrink-0">
                     <i class="fa-solid fa-chart-line text-base sm:text-lg"></i>
                 </div>
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
-                        <span class="text-base sm:text-xl font-black tracking-tight text-slate-900 truncate">Real_Crm</span>
-                        <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-md border border-emerald-200 whitespace-nowrap">Member Portal</span>
+                        <span class="text-lg sm:text-xl font-black tracking-tight text-slate-900 truncate">Real_Crm</span>
+                        <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-full border border-emerald-200/80 whitespace-nowrap">Member Portal</span>
                     </div>
-                    <span id="liveClock" class="text-[11px] sm:text-xs text-slate-500 font-medium block truncate mt-0.5">Synchronizing...</span>
+                    <div class="flex items-center gap-1.5 mt-0.5 text-[11px] sm:text-xs text-slate-500 font-medium truncate">
+                        <i class="fa-regular fa-clock text-emerald-600 text-[10px]"></i>
+                        <span id="liveClock" class="truncate">Synchronizing...</span>
+                    </div>
                 </div>
             </div>
             
-            <!-- Right Controls -->
+            <!-- Right Toolbar -->
             <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
-                <!-- Mobile Quick Status Toggle -->
-                <button onclick="toggleMobileStatus()" id="mobileStatusBtn" class="md:hidden px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold flex items-center gap-1.5 active:scale-95 transition">
+                <!-- Mobile Quick Status Pill -->
+                <button onclick="toggleMobileStatus()" id="mobileStatusBtn" class="md:hidden px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold flex items-center gap-1.5 active:scale-95 transition shadow-2xs">
                     <span id="mobileStatusDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                     <span id="mobileStatusLabel">Active</span>
                 </button>
 
-                <!-- Desktop Status Switcher -->
-                <div class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+                <!-- Desktop Status Segmented Control -->
+                <div class="hidden md:flex items-center bg-slate-100/90 p-1 rounded-xl border border-slate-200/80">
                     <button onclick="setStatus('Online')" id="statusOnline" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-emerald-600 text-white shadow-xs cursor-pointer">
                         <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span> Active
                     </button>
                     <button onclick="setStatus('Away')" id="statusAway" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">Away</button>
                 </div>
 
-                <!-- Active User Pill -->
-                <span id="activeUserBadge" class="text-xs font-semibold bg-slate-50 text-slate-700 px-3.5 py-2 rounded-xl border border-slate-200 hidden lg:inline-flex items-center"></span>
+                <!-- Logged-in Member Profile Chip -->
+                <div id="activeUserBadge" class="hidden lg:flex items-center gap-2.5 bg-slate-50 hover:bg-slate-100/80 transition px-3.5 py-1.5 rounded-xl border border-slate-200/90">
+                    <div id="headerUserAvatar" class="w-6 h-6 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">M</div>
+                    <span class="text-xs font-semibold text-slate-700" id="headerUserName">Member</span>
+                </div>
                 
-                <!-- Notification Trigger -->
-                <button onclick="triggerNotificationCenter()" aria-label="Notifications" class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-50 hover:bg-slate-100 active:scale-95 text-slate-600 hover:text-emerald-700 transition border border-slate-200 flex items-center justify-center cursor-pointer">
+                <!-- Notification Bell -->
+                <button onclick="triggerNotificationCenter()" aria-label="Notifications" class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white hover:bg-slate-50 active:scale-95 text-slate-600 hover:text-emerald-700 transition border border-slate-200 flex items-center justify-center shadow-2xs cursor-pointer">
                     <i class="fa-regular fa-bell text-sm sm:text-base"></i>
-                    <span class="absolute top-2 right-2 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-white"></span>
+                    <span id="notifIndicatorDot" class="absolute top-2 right-2 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-white"></span>
                 </button>
 
-                <!-- Logout -->
-                <a href="/" onclick="handleLogout(event)" aria-label="Logout" class="inline-flex items-center justify-center gap-1.5 h-9 sm:h-10 px-3 sm:px-4 bg-rose-50 hover:bg-rose-100 active:scale-95 text-rose-700 font-bold text-xs rounded-xl transition border border-rose-200 cursor-pointer">
+                <!-- Logout Action -->
+                <a href="/" onclick="handleLogout(event)" aria-label="Logout" class="inline-flex items-center justify-center gap-1.5 h-9 sm:h-10 px-3 sm:px-4 bg-rose-50 hover:bg-rose-600 active:scale-95 text-rose-700 hover:text-white font-bold text-xs rounded-xl transition border border-rose-200 hover:border-rose-600 shadow-2xs cursor-pointer">
                     <i class="fa-solid fa-right-from-bracket"></i>
                     <span class="hidden sm:inline">Logout</span>
                 </a>
@@ -128,61 +150,83 @@
         </div>
     </header>
 
-    <!-- Main Workspace Layout: Fixed-width Sidebar on Laptop/Desktop + Fluid Content -->
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 w-full flex-grow flex flex-col lg:flex-row gap-6 xl:gap-8 relative z-10">
+    <!-- Main Workspace Container -->
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 w-full flex-grow flex flex-col lg:flex-row gap-6 xl:gap-8 relative z-10">
         
-        <!-- Left Sidebar Navigation Menu (Laptop & Desktop: lg+) -->
-        <aside class="hidden lg:block w-[270px] xl:w-[285px] flex-shrink-0">
-            <div class="corporate-card rounded-2xl p-4 space-y-1.5 sticky top-24">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-3 pt-1 pb-2">Navigation Menu</p>
-                
-                <a href="teammember.html" class="flex items-center gap-3 px-3.5 py-2.5 bg-emerald-600 text-white font-bold rounded-xl text-sm shadow-sm shadow-emerald-600/20 transition">
-                    <i class="fa-solid fa-house w-5 text-center text-emerald-100 text-sm"></i>
-                    <span>Dashboard</span>
-                </a>
-                
-                <a href="assignedmembertask.html" class="flex items-center gap-3 px-3.5 py-2.5 text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 font-semibold rounded-xl text-sm transition group">
-                    <i class="fa-solid fa-list-check w-5 text-center text-slate-400 group-hover:text-emerald-600 transition text-sm"></i>
-                    <span class="truncate">Assigned Tasks</span>
-                    <span id="sidebarPendingCount" class="ml-auto bg-amber-50 text-amber-700 text-xs font-bold px-2.5 py-0.5 rounded-full border border-amber-200">0</span>
-                </a>
-                
-                <a href="followups.html" class="flex items-center gap-3 px-3.5 py-2.5 text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 font-semibold rounded-xl text-sm transition group">
-                    <i class="fa-solid fa-calendar-days w-5 text-center text-slate-400 group-hover:text-blue-600 transition text-sm"></i>
-                    <span class="truncate">Follow Ups</span>
-                    <span id="sidebarFollowupCount" class="ml-auto bg-blue-50 text-blue-700 text-xs font-bold px-2.5 py-0.5 rounded-full border border-blue-200">0</span>
-                </a>
-                
-                <a href="visits.html" class="flex items-center gap-3 px-3.5 py-2.5 text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 font-semibold rounded-xl text-sm transition group">
-                    <i class="fa-solid fa-map-location-dot w-5 text-center text-slate-400 group-hover:text-teal-600 transition text-sm"></i>
-                    <span class="truncate">Visits</span>
-                    <span id="sidebarVisitCount" class="ml-auto bg-teal-50 text-teal-700 text-xs font-bold px-2.5 py-0.5 rounded-full border border-teal-200">0</span>
-                </a>
-                
-                <!-- Negotiation Menu after Visits -->
-                <a href="negotation.html" class="flex items-center gap-3 px-3.5 py-2.5 text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 font-semibold rounded-xl text-sm transition group">
-                    <i class="fa-solid fa-handshake w-5 text-center text-slate-400 group-hover:text-amber-600 transition text-sm"></i>
-                    <span class="truncate">Negotiation</span>
-                    <span id="sidebarNegotiationCount" class="ml-auto bg-amber-50 text-amber-700 text-xs font-bold px-2.5 py-0.5 rounded-full border border-amber-200">0</span>
-                </a>
-                
-                <!-- Daily Login Menu after Negotiation -->
-                <a href="userdailylogin.html" class="flex items-center gap-3 px-3.5 py-2.5 text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 font-semibold rounded-xl text-sm transition group">
-                    <i class="fa-solid fa-business-time w-5 text-center text-slate-400 group-hover:text-purple-600 transition text-sm"></i>
-                    <span class="truncate">Daily Login</span>
-                </a>
+        <!-- Left Navigation Sidebar (Desktop & Laptop: lg+) -->
+        <aside class="hidden lg:block w-[275px] xl:w-[290px] flex-shrink-0">
+            <div class="glass-panel rounded-2xl p-4 sticky top-24 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between px-3 pt-1 pb-3">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Workspace Menu</p>
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    </div>
+                    
+                    <nav class="space-y-1.5">
+                        <a href="teammember.html" class="nav-link flex items-center gap-3 px-3.5 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold rounded-xl text-sm shadow-md shadow-emerald-600/20">
+                            <span class="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center text-xs">
+                                <i class="fa-solid fa-house"></i>
+                            </span>
+                            <span>Dashboard</span>
+                        </a>
+                        
+                        <a href="assignedmembertask.html" class="nav-link flex items-center gap-3 px-3.5 py-2.5 text-slate-600 hover:bg-slate-100/90 hover:text-slate-900 font-semibold rounded-xl text-sm group">
+                            <span class="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-emerald-50 text-slate-500 group-hover:text-emerald-600 flex items-center justify-center text-xs transition">
+                                <i class="fa-solid fa-list-check"></i>
+                            </span>
+                            <span class="truncate">Assigned Tasks</span>
+                            <span id="sidebarPendingCount" class="ml-auto bg-amber-50 text-amber-700 text-xs font-bold px-2.5 py-0.5 rounded-full border border-amber-200">0</span>
+                        </a>
+                        
+                        <a href="followups.html" class="nav-link flex items-center gap-3 px-3.5 py-2.5 text-slate-600 hover:bg-slate-100/90 hover:text-slate-900 font-semibold rounded-xl text-sm group">
+                            <span class="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-blue-50 text-slate-500 group-hover:text-blue-600 flex items-center justify-center text-xs transition">
+                                <i class="fa-solid fa-calendar-days"></i>
+                            </span>
+                            <span class="truncate">Follow Ups</span>
+                            <span id="sidebarFollowupCount" class="ml-auto bg-blue-50 text-blue-700 text-xs font-bold px-2.5 py-0.5 rounded-full border border-blue-200">0</span>
+                        </a>
+                        
+                        <a href="visits.html" class="nav-link flex items-center gap-3 px-3.5 py-2.5 text-slate-600 hover:bg-slate-100/90 hover:text-slate-900 font-semibold rounded-xl text-sm group">
+                            <span class="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-teal-50 text-slate-500 group-hover:text-teal-600 flex items-center justify-center text-xs transition">
+                                <i class="fa-solid fa-map-location-dot"></i>
+                            </span>
+                            <span class="truncate">Visits</span>
+                            <span id="sidebarVisitCount" class="ml-auto bg-teal-50 text-teal-700 text-xs font-bold px-2.5 py-0.5 rounded-full border border-teal-200">0</span>
+                        </a>
+                        
+                        <!-- Negotiation Menu right after Visits -->
+                        <a href="negotation.html" class="nav-link flex items-center gap-3 px-3.5 py-2.5 text-slate-600 hover:bg-slate-100/90 hover:text-slate-900 font-semibold rounded-xl text-sm group">
+                            <span class="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-orange-50 text-slate-500 group-hover:text-orange-600 flex items-center justify-center text-xs transition">
+                                <i class="fa-solid fa-handshake"></i>
+                            </span>
+                            <span class="truncate">Negotiation</span>
+                            <span id="sidebarNegotiationCount" class="ml-auto bg-orange-50 text-orange-700 text-xs font-bold px-2.5 py-0.5 rounded-full border border-orange-200">0</span>
+                        </a>
+                        
+                        <!-- Daily Login Menu right after Negotiation -->
+                        <a href="userdailylogin.html" class="nav-link flex items-center gap-3 px-3.5 py-2.5 text-slate-600 hover:bg-slate-100/90 hover:text-slate-900 font-semibold rounded-xl text-sm group">
+                            <span class="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-purple-50 text-slate-500 group-hover:text-purple-600 flex items-center justify-center text-xs transition">
+                                <i class="fa-solid fa-business-time"></i>
+                            </span>
+                            <span class="truncate">Daily Login</span>
+                        </a>
+                    </nav>
+                </div>
 
                 <!-- Monthly Target Progress Card -->
-                <div class="pt-4 mt-4 border-t border-slate-200/80">
-                    <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-xl p-4 text-white shadow-md relative overflow-hidden">
-                        <div class="absolute -right-6 -bottom-6 w-24 h-24 bg-emerald-500/15 rounded-full blur-xl pointer-events-none"></div>
-                        <p class="text-[10px] uppercase font-bold tracking-wider text-emerald-400">Monthly Target Progress</p>
-                        <div class="flex items-baseline justify-between mt-1.5">
+                <div class="pt-5 mt-5 border-t border-slate-200/80">
+                    <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 rounded-2xl p-4 text-white shadow-lg relative overflow-hidden border border-slate-800">
+                        <div class="absolute -right-6 -bottom-6 w-28 h-28 bg-emerald-500/20 rounded-full blur-2xl pointer-events-none"></div>
+                        <div class="flex items-center justify-between">
+                            <p class="text-[10px] uppercase font-bold tracking-wider text-emerald-400">Monthly Target</p>
+                            <i class="fa-solid fa-bullseye text-emerald-400/80 text-xs"></i>
+                        </div>
+                        <div class="flex items-baseline justify-between mt-2">
                             <span id="targetPercent" class="text-2xl font-black tracking-tight">0%</span>
                             <span class="text-xs text-slate-300 font-medium">Goal: 50 Leads</span>
                         </div>
-                        <div class="w-full bg-slate-700/80 rounded-full h-2 mt-3 overflow-hidden">
-                            <div id="targetProgressBar" class="bg-gradient-to-r from-emerald-500 to-teal-400 h-2 rounded-full transition-all duration-1000" style="width: 0%"></div>
+                        <div class="w-full bg-slate-800/90 rounded-full h-2 mt-3 overflow-hidden ring-1 ring-white/10">
+                            <div id="targetProgressBar" class="bg-gradient-to-r from-emerald-500 via-emerald-400 to-teal-300 h-2 rounded-full transition-all duration-1000" style="width: 0%"></div>
                         </div>
                         <p class="text-[11px] text-slate-400 mt-2.5 leading-snug">Tracked via verified call dispositions.</p>
                     </div>
@@ -190,46 +234,61 @@
             </div>
         </aside>
 
-        <!-- Main Content Area -->
-        <main class="flex-1 min-w-0 space-y-5 sm:space-y-6">
+        <!-- Main Workspace Content -->
+        <main class="flex-1 min-w-0 space-y-6">
             
-            <!-- Corporate Welcome Banner -->
-            <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-950 rounded-2xl p-5 sm:p-7 lg:p-8 text-white shadow-lg relative overflow-hidden flex flex-col sm:flex-row justify-between sm:items-center gap-4 border border-slate-800">
-                <div class="absolute -right-12 -top-12 w-64 h-64 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
-                <div class="relative z-10 space-y-2 flex-1">
-                    <div class="inline-flex items-center gap-2 bg-emerald-500/20 px-3 py-1 rounded-full text-xs font-semibold text-emerald-300 border border-emerald-500/30">
-                        <span id="liveStatusDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <span id="liveStatusText">Active CRM Workspace</span>
+            <!-- Hero Welcome Banner -->
+            <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 rounded-2xl p-5 sm:p-7 lg:p-8 text-white shadow-xl relative overflow-hidden border border-slate-800/90">
+                <!-- Decorative Gradient Orbs & Grid -->
+                <div class="absolute -right-16 -top-16 w-72 h-72 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute right-1/3 -bottom-24 w-60 h-60 bg-teal-500/15 rounded-full blur-3xl pointer-events-none"></div>
+                
+                <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div class="space-y-2.5 max-w-2xl">
+                        <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md px-3 py-1 rounded-full text-xs font-semibold text-emerald-300 border border-white/10">
+                            <span id="liveStatusDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span id="liveStatusText">Active CRM Workspace</span>
+                        </div>
+                        <h1 class="text-2xl sm:text-3xl font-black tracking-tight leading-tight">
+                            Welcome back, <span id="usernameDisplay" class="bg-gradient-to-r from-emerald-300 to-teal-200 bg-clip-text text-transparent">Member</span>
+                        </h1>
+                        <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+                            Your assigned leads database is synced and ready. Review pending follow-ups, manage active negotiations, or process new outreach calls below.
+                        </p>
                     </div>
-                    <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight leading-snug">
-                        Welcome back, <span id="usernameDisplay" class="text-emerald-400">Member</span>
-                    </h1>
-                    <p class="text-slate-300 text-xs sm:text-sm max-w-2xl leading-relaxed">
-                        Your assigned leads database is active. Process pending calls, track negotiations, or check scheduled follow-up callbacks below.
-                    </p>
-                    
-                    <!-- Mobile & Tablet Monthly Target Progress Bar (Hidden on lg+ since sidebar shows it) -->
-                    <div class="lg:hidden pt-3 mt-3 border-t border-white/10">
-                        <div class="flex items-center justify-between text-xs mb-1.5">
-                            <span class="font-bold uppercase tracking-wider text-emerald-400">Monthly Target</span>
+
+                    <!-- Right Hero Quick Summary Pill (Desktop) -->
+                    <div class="hidden sm:flex items-center gap-4 bg-white/[0.06] backdrop-blur-md border border-white/10 rounded-2xl p-4 flex-shrink-0">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-500/20 border border-emerald-400/20 flex items-center justify-center text-emerald-300 text-xl">
+                            <i class="fa-solid fa-headset"></i>
+                        </div>
+                        <div>
+                            <p class="text-[11px] uppercase tracking-wider font-bold text-slate-400">Completion Rate</p>
+                            <p id="heroCompletionRate" class="text-xl font-black text-white mt-0.5">0%</p>
+                            <p class="text-[11px] text-emerald-400 font-medium">Live session synced</p>
+                        </div>
+                    </div>
+
+                    <!-- Mobile & Tablet Target Bar (Hidden on lg+) -->
+                    <div class="lg:hidden pt-3.5 border-t border-white/10">
+                        <div class="flex items-center justify-between text-xs mb-2">
+                            <span class="font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                                <i class="fa-solid fa-bullseye"></i> Monthly Target
+                            </span>
                             <span class="text-slate-300 font-semibold"><span id="mobileTargetPercent">0%</span> (Goal: 50 Leads)</span>
                         </div>
-                        <div class="w-full bg-slate-800/90 rounded-full h-2 overflow-hidden border border-white/10">
+                        <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden ring-1 ring-white/10">
                             <div id="mobileTargetProgressBar" class="bg-gradient-to-r from-emerald-500 to-teal-400 h-2 rounded-full transition-all duration-1000" style="width: 0%"></div>
                         </div>
                     </div>
                 </div>
-                <div class="hidden sm:flex relative z-10 flex-shrink-0">
-                    <div class="w-16 h-16 lg:w-20 lg:h-20 bg-white/5 backdrop-blur-md rounded-2xl border border-white/10 flex items-center justify-center text-emerald-400 text-2xl lg:text-3xl shadow-inner">
-                        <i class="fa-solid fa-shield-halved"></i>
-                    </div>
-                </div>
             </div>
 
-            <!-- KPI Metric Cards Grid: Balanced 2 cols mobile, 3 cols tablet/laptop, 6 cols wide desktop -->
+            <!-- KPI Metric Cards Grid -->
             <div class="grid grid-cols-2 sm:grid-cols-3 2xl:grid-cols-6 gap-3.5 sm:gap-4">
                 <!-- Total Assigned -->
-                <div class="corporate-card p-4 sm:p-5 rounded-2xl flex flex-col justify-between">
+                <div class="kpi-card p-4 sm:p-5 rounded-2xl">
+                    <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 to-indigo-500"></div>
                     <div class="flex items-start justify-between gap-2">
                         <div>
                             <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Leads</p>
@@ -239,11 +298,14 @@
                             <i class="fa-solid fa-clipboard-list text-base"></i>
                         </div>
                     </div>
-                    <p class="mt-3 text-xs text-slate-500 font-medium">Allocated database</p>
+                    <p class="mt-3 text-xs text-slate-500 font-medium flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> Allocated database
+                    </p>
                 </div>
 
                 <!-- Pending Actions -->
-                <div class="corporate-card p-4 sm:p-5 rounded-2xl flex flex-col justify-between">
+                <div class="kpi-card p-4 sm:p-5 rounded-2xl">
+                    <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 to-yellow-500"></div>
                     <div class="flex items-start justify-between gap-2">
                         <div>
                             <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Pending</p>
@@ -253,11 +315,14 @@
                             <i class="fa-solid fa-hourglass-half text-base"></i>
                         </div>
                     </div>
-                    <p class="mt-3 text-xs text-slate-500 font-medium">Action required</p>
+                    <p class="mt-3 text-xs text-slate-500 font-medium flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Action required
+                    </p>
                 </div>
 
                 <!-- Completed Calls -->
-                <div class="corporate-card p-4 sm:p-5 rounded-2xl flex flex-col justify-between">
+                <div class="kpi-card p-4 sm:p-5 rounded-2xl">
+                    <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 to-green-500"></div>
                     <div class="flex items-start justify-between gap-2">
                         <div>
                             <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Completed</p>
@@ -267,11 +332,14 @@
                             <i class="fa-solid fa-circle-check text-base"></i>
                         </div>
                     </div>
-                    <p class="mt-3 text-xs text-slate-500 font-medium">Disposed records</p>
+                    <p class="mt-3 text-xs text-slate-500 font-medium flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Disposed records
+                    </p>
                 </div>
 
                 <!-- Follow-ups Due -->
-                <div class="corporate-card p-4 sm:p-5 rounded-2xl flex flex-col justify-between">
+                <div class="kpi-card p-4 sm:p-5 rounded-2xl">
+                    <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-indigo-500 to-violet-500"></div>
                     <div class="flex items-start justify-between gap-2">
                         <div>
                             <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Follow-ups</p>
@@ -281,11 +349,14 @@
                             <i class="fa-solid fa-calendar-days text-base"></i>
                         </div>
                     </div>
-                    <p class="mt-3 text-xs text-slate-500 font-medium">Scheduled callbacks</p>
+                    <p class="mt-3 text-xs text-slate-500 font-medium flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span> Scheduled callbacks
+                    </p>
                 </div>
 
                 <!-- Site Visits -->
-                <div class="corporate-card p-4 sm:p-5 rounded-2xl flex flex-col justify-between">
+                <div class="kpi-card p-4 sm:p-5 rounded-2xl">
+                    <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-teal-500 to-cyan-500"></div>
                     <div class="flex items-start justify-between gap-2">
                         <div>
                             <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Visits</p>
@@ -295,11 +366,14 @@
                             <i class="fa-solid fa-map-location-dot text-base"></i>
                         </div>
                     </div>
-                    <p class="mt-3 text-xs text-slate-500 font-medium">Client site tours</p>
+                    <p class="mt-3 text-xs text-slate-500 font-medium flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span> Client site tours
+                    </p>
                 </div>
 
                 <!-- Negotiations -->
-                <div class="corporate-card p-4 sm:p-5 rounded-2xl flex flex-col justify-between">
+                <div class="kpi-card p-4 sm:p-5 rounded-2xl">
+                    <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-500 to-rose-500"></div>
                     <div class="flex items-start justify-between gap-2">
                         <div>
                             <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Negotiation</p>
@@ -309,95 +383,124 @@
                             <i class="fa-solid fa-handshake text-base"></i>
                         </div>
                     </div>
-                    <p class="mt-3 text-xs text-slate-500 font-medium">Active deal closures</p>
+                    <p class="mt-3 text-xs text-slate-500 font-medium flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span> Active deal closures
+                    </p>
                 </div>
             </div>
 
-            <!-- Quick Action Modules (Clean 3-col grid on Desktop/Laptop) -->
-            <div>
-                <div class="flex items-center justify-between mb-3 px-0.5">
-                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Quick Workspace Access</h2>
+            <!-- Quick Workspace Access Modules -->
+            <section class="space-y-3">
+                <div class="flex items-center justify-between px-0.5">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                        <i class="fa-solid fa-grid-2 text-emerald-600"></i> Quick Workspace Modules
+                    </h2>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5 sm:gap-4">
-                    <a href="assignedmembertask.html" class="corporate-card corporate-card-interactive p-4 rounded-2xl flex items-center justify-between group">
+                    <a href="assignedmembertask.html" class="action-tile p-4 rounded-2xl flex items-center justify-between group">
                         <div class="flex items-center gap-3.5 min-w-0">
                             <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition border border-emerald-100 flex-shrink-0">
                                 <i class="fa-solid fa-list-check text-base"></i>
                             </div>
                             <div class="min-w-0">
-                                <h4 class="font-bold text-slate-900 text-sm truncate">Assigned Tasks</h4>
+                                <h4 class="font-bold text-slate-900 text-sm truncate group-hover:text-emerald-700 transition">Assigned Tasks</h4>
                                 <p class="text-xs text-slate-500 truncate mt-0.5">Manage and update active leads</p>
                             </div>
                         </div>
-                        <i class="fa-solid fa-arrow-right text-slate-400 group-hover:text-emerald-600 group-hover:translate-x-0.5 transition text-xs ml-3 flex-shrink-0"></i>
+                        <div class="w-7 h-7 rounded-lg bg-slate-50 group-hover:bg-emerald-50 flex items-center justify-center text-slate-400 group-hover:text-emerald-600 transition ml-2 flex-shrink-0">
+                            <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </div>
                     </a>
 
-                    <a href="followups.html" class="corporate-card corporate-card-interactive p-4 rounded-2xl flex items-center justify-between group">
+                    <a href="followups.html" class="action-tile p-4 rounded-2xl flex items-center justify-between group">
                         <div class="flex items-center gap-3.5 min-w-0">
                             <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition border border-blue-100 flex-shrink-0">
                                 <i class="fa-solid fa-calendar-check text-base"></i>
                             </div>
                             <div class="min-w-0">
-                                <h4 class="font-bold text-slate-900 text-sm truncate">Follow-up List</h4>
+                                <h4 class="font-bold text-slate-900 text-sm truncate group-hover:text-blue-700 transition">Follow-up List</h4>
                                 <p class="text-xs text-slate-500 truncate mt-0.5">Inspect scheduled callbacks</p>
                             </div>
                         </div>
-                        <i class="fa-solid fa-arrow-right text-slate-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition text-xs ml-3 flex-shrink-0"></i>
+                        <div class="w-7 h-7 rounded-lg bg-slate-50 group-hover:bg-blue-50 flex items-center justify-center text-slate-400 group-hover:text-blue-600 transition ml-2 flex-shrink-0">
+                            <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </div>
                     </a>
 
-                    <a href="visits.html" class="corporate-card corporate-card-interactive p-4 rounded-2xl flex items-center justify-between group">
+                    <a href="visits.html" class="action-tile p-4 rounded-2xl flex items-center justify-between group">
                         <div class="flex items-center gap-3.5 min-w-0">
                             <div class="w-11 h-11 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center group-hover:bg-teal-600 group-hover:text-white transition border border-teal-100 flex-shrink-0">
                                 <i class="fa-solid fa-location-dot text-base"></i>
                             </div>
                             <div class="min-w-0">
-                                <h4 class="font-bold text-slate-900 text-sm truncate">Site Visits</h4>
+                                <h4 class="font-bold text-slate-900 text-sm truncate group-hover:text-teal-700 transition">Site Visits</h4>
                                 <p class="text-xs text-slate-500 truncate mt-0.5">View upcoming property tours</p>
                             </div>
                         </div>
-                        <i class="fa-solid fa-arrow-right text-slate-400 group-hover:text-teal-600 group-hover:translate-x-0.5 transition text-xs ml-3 flex-shrink-0"></i>
+                        <div class="w-7 h-7 rounded-lg bg-slate-50 group-hover:bg-teal-50 flex items-center justify-center text-slate-400 group-hover:text-teal-600 transition ml-2 flex-shrink-0">
+                            <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </div>
                     </a>
 
-                    <a href="negotation.html" class="corporate-card corporate-card-interactive p-4 rounded-2xl flex items-center justify-between group">
+                    <a href="negotation.html" class="action-tile p-4 rounded-2xl flex items-center justify-between group">
                         <div class="flex items-center gap-3.5 min-w-0">
-                            <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:bg-amber-600 group-hover:text-white transition border border-amber-100 flex-shrink-0">
+                            <div class="w-11 h-11 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center group-hover:bg-orange-600 group-hover:text-white transition border border-orange-100 flex-shrink-0">
                                 <i class="fa-solid fa-handshake text-base"></i>
                             </div>
                             <div class="min-w-0">
-                                <h4 class="font-bold text-slate-900 text-sm truncate">Negotiation Stage</h4>
+                                <h4 class="font-bold text-slate-900 text-sm truncate group-hover:text-orange-700 transition">Negotiation Stage</h4>
                                 <p class="text-xs text-slate-500 truncate mt-0.5">Track pricing & deal closures</p>
                             </div>
                         </div>
-                        <i class="fa-solid fa-arrow-right text-slate-400 group-hover:text-amber-600 group-hover:translate-x-0.5 transition text-xs ml-3 flex-shrink-0"></i>
+                        <div class="w-7 h-7 rounded-lg bg-slate-50 group-hover:bg-orange-50 flex items-center justify-center text-slate-400 group-hover:text-orange-600 transition ml-2 flex-shrink-0">
+                            <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </div>
                     </a>
 
-                    <a href="userdailylogin.html" class="corporate-card corporate-card-interactive p-4 rounded-2xl flex items-center justify-between group sm:col-span-2 xl:col-span-2">
+                    <a href="userdailylogin.html" class="action-tile p-4 rounded-2xl flex items-center justify-between group sm:col-span-2 xl:col-span-2">
                         <div class="flex items-center gap-3.5 min-w-0">
                             <div class="w-11 h-11 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center group-hover:bg-purple-600 group-hover:text-white transition border border-purple-100 flex-shrink-0">
                                 <i class="fa-solid fa-business-time text-base"></i>
                             </div>
                             <div class="min-w-0">
-                                <h4 class="font-bold text-slate-900 text-sm truncate">Daily Login & Attendance</h4>
+                                <h4 class="font-bold text-slate-900 text-sm truncate group-hover:text-purple-700 transition">Daily Login & Attendance</h4>
                                 <p class="text-xs text-slate-500 truncate mt-0.5">Check-in logs, shift hours & daily activity summary</p>
                             </div>
                         </div>
-                        <i class="fa-solid fa-arrow-right text-slate-400 group-hover:text-purple-600 group-hover:translate-x-0.5 transition text-xs ml-3 flex-shrink-0"></i>
+                        <div class="w-7 h-7 rounded-lg bg-slate-50 group-hover:bg-purple-50 flex items-center justify-center text-slate-400 group-hover:text-purple-600 transition ml-2 flex-shrink-0">
+                            <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </div>
                     </a>
                 </div>
-            </div>
+            </section>
 
-            <!-- Recent Task Stream / Search Widget -->
-            <div class="corporate-card rounded-2xl p-4 sm:p-6 lg:p-7 space-y-4">
-                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5 pb-4 border-b border-slate-200/80">
+            <!-- Recent Lead Activity Feed -->
+            <section class="glass-panel rounded-2xl p-4 sm:p-6 lg:p-7 space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200/80">
                     <div>
-                        <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
-                            <i class="fa-solid fa-clock-rotate-left text-emerald-600"></i> Recent Lead Activity Feed
-                        </h3>
-                        <p class="text-xs text-slate-500 mt-1">Live stream fetched from backend collection <code class="bg-slate-100 px-1.5 py-0.5 rounded text-emerald-700 font-mono text-[11px]" id="collectionNameDisplay">tasks_member</code>.</p>
+                        <div class="flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center text-xs">
+                                <i class="fa-solid fa-clock-rotate-left"></i>
+                            </span>
+                            <h3 class="font-bold text-slate-900 text-base">Recent Lead Activity Feed</h3>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1.5">
+                            Live stream synced with <code class="bg-slate-100 px-1.5 py-0.5 rounded text-emerald-700 font-mono text-[11px]" id="collectionNameDisplay">tasks_member</code>
+                        </p>
                     </div>
-                    <div class="relative w-full sm:w-72">
-                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                        <input type="text" id="taskSearchInput" oninput="filterActivityFeed()" placeholder="Search lead name or phone..." class="w-full pl-9 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 focus:bg-white transition">
+
+                    <!-- Filter Chips + Search Bar -->
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                        <div class="flex items-center bg-slate-100/90 p-1 rounded-xl border border-slate-200/80 text-xs font-semibold">
+                            <button onclick="setFeedFilter('all')" id="filterAllBtn" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-2xs transition cursor-pointer">All</button>
+                            <button onclick="setFeedFilter('pending')" id="filterPendingBtn" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">Pending</button>
+                            <button onclick="setFeedFilter('completed')" id="filterCompletedBtn" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">Done</button>
+                        </div>
+
+                        <div class="relative w-full sm:w-64">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="text" id="taskSearchInput" oninput="filterActivityFeed()" placeholder="Search name or phone..." class="w-full pl-9 pr-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 focus:bg-white transition">
+                        </div>
                     </div>
                 </div>
 
@@ -407,37 +510,37 @@
                         <p>Connecting to backend tasks database...</p>
                     </div>
                 </div>
-            </div>
+            </section>
 
         </main>
     </div>
 
     <!-- Mobile & Tablet Sticky Bottom Navigation Bar (Visible below lg breakpoint) -->
-    <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200 px-1.5 py-2 z-50 shadow-[0_-4px_16px_-4px_rgba(15,23,42,0.08)]">
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-xl border-t border-slate-200/90 px-1.5 py-2 z-50 shadow-[0_-6px_20px_-6px_rgba(15,23,42,0.1)]">
         <div class="max-w-2xl mx-auto grid grid-cols-6 gap-1 items-center text-center">
-            <a href="teammember.html" class="flex flex-col items-center justify-center py-1 rounded-lg text-emerald-600 font-bold text-[10px] leading-tight gap-1">
+            <a href="teammember.html" class="flex flex-col items-center justify-center py-1 rounded-xl bg-emerald-50/80 text-emerald-700 font-bold text-[10px] leading-tight gap-1">
                 <i class="fa-solid fa-house text-sm sm:text-base"></i>
                 <span class="truncate w-full">Home</span>
             </a>
-            <a href="assignedmembertask.html" class="flex flex-col items-center justify-center py-1 rounded-lg text-slate-500 hover:text-slate-900 font-medium text-[10px] leading-tight gap-1 relative">
+            <a href="assignedmembertask.html" class="flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 hover:text-slate-900 font-medium text-[10px] leading-tight gap-1 relative">
                 <i class="fa-solid fa-list-check text-sm sm:text-base"></i>
                 <span class="truncate w-full">Tasks</span>
-                <span id="mobileBottomPendingBadge" class="hidden absolute top-0.5 right-3 w-2 h-2 bg-amber-500 rounded-full ring-2 ring-white"></span>
+                <span id="mobileBottomPendingBadge" class="hidden absolute top-1 right-3 w-2 h-2 bg-amber-500 rounded-full ring-2 ring-white"></span>
             </a>
-            <a href="followups.html" class="flex flex-col items-center justify-center py-1 rounded-lg text-slate-500 hover:text-slate-900 font-medium text-[10px] leading-tight gap-1">
+            <a href="followups.html" class="flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 hover:text-slate-900 font-medium text-[10px] leading-tight gap-1">
                 <i class="fa-solid fa-calendar-days text-sm sm:text-base"></i>
                 <span class="truncate w-full">Follow-up</span>
             </a>
-            <a href="visits.html" class="flex flex-col items-center justify-center py-1 rounded-lg text-slate-500 hover:text-slate-900 font-medium text-[10px] leading-tight gap-1">
+            <a href="visits.html" class="flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 hover:text-slate-900 font-medium text-[10px] leading-tight gap-1">
                 <i class="fa-solid fa-map-location-dot text-sm sm:text-base"></i>
                 <span class="truncate w-full">Visits</span>
             </a>
-            <a href="negotation.html" class="flex flex-col items-center justify-center py-1 rounded-lg text-slate-500 hover:text-slate-900 font-medium text-[10px] leading-tight gap-1 relative">
+            <a href="negotation.html" class="flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 hover:text-slate-900 font-medium text-[10px] leading-tight gap-1 relative">
                 <i class="fa-solid fa-handshake text-sm sm:text-base"></i>
                 <span class="truncate w-full">Negotiate</span>
-                <span id="mobileBottomNegotiationBadge" class="hidden absolute top-0.5 right-3 w-2 h-2 bg-orange-500 rounded-full ring-2 ring-white"></span>
+                <span id="mobileBottomNegotiationBadge" class="hidden absolute top-1 right-3 w-2 h-2 bg-orange-500 rounded-full ring-2 ring-white"></span>
             </a>
-            <a href="userdailylogin.html" class="flex flex-col items-center justify-center py-1 rounded-lg text-slate-500 hover:text-slate-900 font-medium text-[10px] leading-tight gap-1">
+            <a href="userdailylogin.html" class="flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 hover:text-slate-900 font-medium text-[10px] leading-tight gap-1">
                 <i class="fa-solid fa-business-time text-sm sm:text-base"></i>
                 <span class="truncate w-full">Login Log</span>
             </a>
@@ -468,7 +571,8 @@
 
         const safeUser = currentUsername || 'Member';
         document.getElementById('usernameDisplay').textContent = safeUser;
-        document.getElementById('activeUserBadge').innerHTML = `<i class="fa-solid fa-user-shield text-emerald-600 mr-2"></i> User: <b class="ml-1 text-slate-900">${safeUser}</b>`;
+        document.getElementById('headerUserName').textContent = safeUser;
+        document.getElementById('headerUserAvatar').textContent = safeUser.charAt(0).toUpperCase();
 
         const cleanName = safeUser.trim().replace(/[^a-zA-Z0-9_]/g, '_');
         document.getElementById('collectionNameDisplay').textContent = `tasks_${cleanName}`;
@@ -477,6 +581,7 @@
         let cachedFollowups = [];
         let cachedVisits = [];
         let currentStatusState = 'Online';
+        let activeFeedFilter = 'all';
 
         // Fetch Data from Backend API Safely
         async function loadDashboardData() {
@@ -495,7 +600,7 @@
                 if (dataVisits.success && dataVisits.visits) cachedVisits = dataVisits.visits;
 
                 renderMetrics();
-                renderActivityFeed(cachedTasks);
+                filterActivityFeed();
             } catch (err) {
                 console.error('Failed to load backend dashboard data', err);
                 showToast('Network error connecting to backend API.', 'error');
@@ -528,6 +633,7 @@
             const negDot = document.getElementById('mobileBottomNegotiationBadge');
             if (negDot) negDot.classList.toggle('hidden', negotiations === 0);
 
+            // Target progress calculation
             const pct = total > 0 ? Math.min(100, Math.round((completed / Math.max(50, total)) * 100)) : 0;
             document.getElementById('targetPercent').textContent = `${pct}%`;
             document.getElementById('targetProgressBar').style.width = `${pct}%`;
@@ -536,42 +642,84 @@
             const mobileBar = document.getElementById('mobileTargetProgressBar');
             if (mobilePct) mobilePct.textContent = `${pct}%`;
             if (mobileBar) mobileBar.style.width = `${pct}%`;
+
+            // Hero completion rate
+            const completionRate = total > 0 ? Math.round((completed / total) * 100) : 0;
+            const heroRateEl = document.getElementById('heroCompletionRate');
+            if (heroRateEl) heroRateEl.textContent = `${completionRate}%`;
+        }
+
+        function setFeedFilter(filterType) {
+            activeFeedFilter = filterType;
+            const btns = {
+                all: document.getElementById('filterAllBtn'),
+                pending: document.getElementById('filterPendingBtn'),
+                completed: document.getElementById('filterCompletedBtn')
+            };
+
+            Object.keys(btns).forEach(key => {
+                if (!btns[key]) return;
+                if (key === filterType) {
+                    btns[key].className = "flex-1 sm:flex-initial px-3 py-1.5 rounded-lg bg-white text-slate-900 font-bold shadow-2xs transition cursor-pointer";
+                } else {
+                    btns[key].className = "flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 font-semibold transition cursor-pointer";
+                }
+            });
+
+            filterActivityFeed();
         }
 
         function renderActivityFeed(tasks) {
             const container = document.getElementById('recentActivityContainer');
             if (!tasks || tasks.length === 0) {
-                container.innerHTML = `<div class="text-center py-12 text-slate-400 text-xs sm:text-sm">No lead records assigned yet.</div>`;
+                container.innerHTML = `
+                    <div class="text-center py-12 px-4">
+                        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                            <i class="fa-regular fa-folder-open text-lg"></i>
+                        </div>
+                        <p class="text-slate-600 font-semibold text-xs sm:text-sm">No matching lead records found</p>
+                        <p class="text-slate-400 text-xs mt-1">Try adjusting your search query or filter tab.</p>
+                    </div>`;
                 return;
             }
 
-            container.innerHTML = tasks.map(task => {
+            const avatarPalette = [
+                'bg-emerald-50 text-emerald-700 border-emerald-200',
+                'bg-blue-50 text-blue-700 border-blue-200',
+                'bg-teal-50 text-teal-700 border-teal-200',
+                'bg-indigo-50 text-indigo-700 border-indigo-200',
+                'bg-amber-50 text-amber-700 border-amber-200'
+            ];
+
+            container.innerHTML = tasks.map((task, idx) => {
                 const isCompleted = task.status && task.status !== 'Pending' && task.status !== 'Initialized';
                 const statusBadge = isCompleted 
                     ? `<span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 font-bold rounded-lg text-[10px] sm:text-[11px] uppercase border border-emerald-200 inline-flex items-center gap-1 whitespace-nowrap"><i class="fa-solid fa-check"></i> ${task.status}</span>`
                     : `<span class="px-2.5 py-1 bg-amber-50 text-amber-700 font-bold rounded-lg text-[10px] sm:text-[11px] uppercase border border-amber-200 inline-flex items-center gap-1 whitespace-nowrap"><i class="fa-solid fa-clock"></i> ${task.status || 'Pending'}</span>`;
 
                 const phoneLink = task.contactNumber 
-                    ? `<a href="tel:${task.contactNumber}" class="hover:text-emerald-600 transition font-medium">${task.contactNumber}</a>`
-                    : 'N/A';
+                    ? `<a href="tel:${task.contactNumber}" class="hover:text-emerald-600 transition font-medium inline-flex items-center gap-1"><i class="fa-solid fa-phone text-slate-400 text-[10px]"></i>${task.contactNumber}</a>`
+                    : `<span class="text-slate-400">No phone</span>`;
+
+                const avatarClass = avatarPalette[idx % avatarPalette.length];
 
                 return `
-                    <div class="flex items-center justify-between p-3.5 sm:p-4 bg-slate-50/70 hover:bg-slate-100/80 rounded-xl border border-slate-200/80 transition gap-3">
+                    <div class="flex items-center justify-between p-3.5 sm:p-4 bg-white hover:bg-slate-50/90 rounded-xl border border-slate-200/90 hover:border-slate-300 transition gap-3 group">
                         <div class="flex items-center gap-3 sm:gap-3.5 min-w-0">
-                            <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-emerald-600 font-bold text-sm flex-shrink-0 shadow-2xs">
+                            <div class="w-10 h-10 rounded-xl border ${avatarClass} flex items-center justify-center font-extrabold text-sm flex-shrink-0">
                                 ${(task.name || 'U').charAt(0).toUpperCase()}
                             </div>
                             <div class="min-w-0">
-                                <h4 class="font-bold text-slate-900 text-xs sm:text-sm truncate">${task.name || 'Unnamed Lead'}</h4>
+                                <h4 class="font-bold text-slate-900 text-xs sm:text-sm truncate group-hover:text-emerald-700 transition">${task.name || 'Unnamed Lead'}</h4>
                                 <div class="flex items-center gap-3 mt-1 text-xs text-slate-500">
-                                    <span class="truncate"><i class="fa-solid fa-phone text-slate-400 mr-1.5 text-[11px]"></i>${phoneLink}</span>
-                                    ${task.description ? `<span class="hidden md:inline-block text-slate-400 truncate max-w-xs border-l border-slate-200 pl-3">${task.description}</span>` : ''}
+                                    <span class="truncate">${phoneLink}</span>
+                                    ${task.description ? `<span class="hidden md:inline-block text-slate-400 truncate max-w-sm border-l border-slate-200 pl-3">${task.description}</span>` : ''}
                                 </div>
                             </div>
                         </div>
                         <div class="flex items-center gap-2.5 flex-shrink-0">
                             ${statusBadge}
-                            <a href="assignedmembertask.html" aria-label="Open task" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 active:scale-95 transition">
+                            <a href="assignedmembertask.html" aria-label="Open task" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 active:scale-95 transition">
                                 <i class="fa-solid fa-chevron-right text-xs"></i>
                             </a>
                         </div>
@@ -582,11 +730,15 @@
 
         function filterActivityFeed() {
             const query = document.getElementById('taskSearchInput').value.toLowerCase();
-            const filtered = cachedTasks.filter(t => 
-                (t.name && t.name.toLowerCase().includes(query)) || 
-                (t.contactNumber && t.contactNumber.toLowerCase().includes(query)) ||
-                (t.description && t.description.toLowerCase().includes(query))
-            );
+            const filtered = cachedTasks.filter(t => {
+                const isCompleted = t.status && t.status !== 'Pending' && t.status !== 'Initialized';
+                if (activeFeedFilter === 'pending' && isCompleted) return false;
+                if (activeFeedFilter === 'completed' && !isCompleted) return false;
+
+                return (t.name && t.name.toLowerCase().includes(query)) || 
+                       (t.contactNumber && t.contactNumber.toLowerCase().includes(query)) ||
+                       (t.description && t.description.toLowerCase().includes(query));
+            });
             renderActivityFeed(filtered);
         }
 
@@ -612,7 +764,7 @@
                 text.textContent = "Active CRM Workspace";
 
                 if (mobileBtn) {
-                    mobileBtn.className = "md:hidden px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold flex items-center gap-1.5 active:scale-95 transition";
+                    mobileBtn.className = "md:hidden px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold flex items-center gap-1.5 active:scale-95 transition shadow-2xs";
                     mobileDot.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
                     mobileLabel.textContent = "Active";
                 }
@@ -624,7 +776,7 @@
                 text.textContent = "Away Mode";
 
                 if (mobileBtn) {
-                    mobileBtn.className = "md:hidden px-2.5 py-1.5 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-bold flex items-center gap-1.5 active:scale-95 transition";
+                    mobileBtn.className = "md:hidden px-3 py-1.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-bold flex items-center gap-1.5 active:scale-95 transition shadow-2xs";
                     mobileDot.className = "w-2 h-2 rounded-full bg-amber-500";
                     mobileLabel.textContent = "Away";
                 }
