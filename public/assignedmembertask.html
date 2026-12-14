@@ -3,8 +3,47 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>Assigned Tasks - Real_Crm</title>
-    <!-- Tailwind CSS CDN -->
+    <script>
+        function getMemberSessionUser() {
+            const sUser = (sessionStorage.getItem('crm_username') || '').trim();
+            const sRole = (sessionStorage.getItem('crm_role') || '').trim().toLowerCase();
+            if (sUser) {
+                if (sRole === 'teamlead') return '';
+                return sUser;
+            }
+
+            const lUser = (localStorage.getItem('crm_username') || '').trim();
+            const lRole = (localStorage.getItem('crm_role') || '').trim().toLowerCase();
+            if (lUser && lRole !== 'teamlead') {
+                sessionStorage.setItem('crm_username', lUser);
+                if (lRole) sessionStorage.setItem('crm_role', lRole);
+                return lUser;
+            }
+
+            return '';
+        }
+
+        function enforceMemberSession() {
+            const user = getMemberSessionUser();
+            if (!user) {
+                window.location.replace('/');
+                return '';
+            }
+            return user;
+        }
+
+        const ACTIVE_MEMBER_USER = enforceMemberSession();
+
+        window.addEventListener('pageshow', (event) => {
+            if (event.persisted || !getMemberSessionUser()) {
+                window.location.replace('/');
+            }
+        });
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -28,7 +67,7 @@
             </div>
             <div class="flex items-center gap-4">
                 <span id="activeUserBadge" class="text-xs font-semibold bg-slate-100 text-slate-700 px-3.5 py-2 rounded-xl border border-slate-200/80 hidden sm:inline-flex items-center shadow-2xs"></span>
-                <a href="/" onclick="localStorage.clear()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold text-xs rounded-xl transition shadow-2xs">
+                <a href="/" onclick="handleLogout(event)" class="inline-flex items-center gap-2 px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold text-xs rounded-xl transition shadow-2xs">
                     <i class="fa-solid fa-right-from-bracket"></i>
                     <span>Logout</span>
                 </a>
@@ -105,15 +144,17 @@
     </div>
 
     <script>
-        const currentUsername = localStorage.getItem('crm_username');
-        
-        if (!currentUsername) {
-            alert('No active session found. Please log in again.');
-            window.location.href = '/';
-        }
+        const currentUsername = ACTIVE_MEMBER_USER || getMemberSessionUser();
 
         document.getElementById('usernameDisplay').textContent = currentUsername;
         document.getElementById('activeUserBadge').innerHTML = `<i class="fa-solid fa-user-shield text-emerald-600 mr-1.5"></i> User: <b class="ml-1 text-slate-800">${currentUsername}</b>`;
+
+        function handleLogout(e) {
+            e.preventDefault();
+            sessionStorage.clear();
+            localStorage.clear();
+            window.location.replace('/');
+        }
 
         let allTasks = [];
         let pendingTasks = [];
@@ -147,7 +188,6 @@
             callDuration: '0 mins 0 secs'
         };
 
-        // Automatic detection when user returns from phone dialer to the CRM browser tab
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible' && isCallActive && callStartTime) {
                 const elapsedMs = Date.now() - callStartTime;
@@ -192,7 +232,6 @@
                 badge.classList.add('flex');
             }
 
-            // Live ticking timer if user views CRM while on speakerphone
             callTimerInterval = setInterval(() => {
                 if (callStartTime && isCallActive) {
                     const elapsedMs = Date.now() - callStartTime;
@@ -209,7 +248,6 @@
             window.location.href = `tel:${phoneNumber}`;
         }
 
-        // Disposition Sub-options Mapping
         const dispositionSubOptions = {
             "Call Not Connected": [
                 "Call Not Connected",
@@ -304,6 +342,7 @@
         ];
 
         async function loadMemberTasks() {
+            if (!currentUsername) return;
             try {
                 const res = await fetch(`/api/member-tasks/${encodeURIComponent(currentUsername)}`);
                 const data = await res.json();
@@ -355,7 +394,6 @@
             currentWorkflow.callDuration = task.callDuration || '0 mins 0 secs';
         }
 
-        // --- STEP 1: Basic Lead Details + Call Disposition Category & Remark + Direct Submit if Unreachable or Not Interested ---
         function renderStep1() {
             const container = document.getElementById('singleTaskContainer');
             const progress = document.getElementById('progressIndicator');
@@ -393,7 +431,6 @@
                         </div>
                     </div>
 
-                    <!-- Contact Number & Call Now Button -->
                     <div class="bg-slate-50/80 p-5 rounded-2xl border border-slate-200/80 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shadow-inner">
                         <div>
                             <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Contact Number</p>
@@ -401,10 +438,9 @@
                                 <i class="fa-solid fa-phone text-sm"></i> ${task.contactNumber || 'No Phone Number'}
                             </p>
                         </div>
-                        ${task.contactNumber ? `<button onclick="startCall('${task.contactNumber}')" class="px-5 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md shadow-blue-600/20 transition flex items-center gap-2 cursor-pointer"><i class="fa-solid fa-phone-volume text-sm"></i> Call Now</button>` : ''}
+                        ${task.contactNumber ? `<button type="button" onclick="startCall('${task.contactNumber}')" class="px-5 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md shadow-blue-600/20 transition flex items-center gap-2 cursor-pointer"><i class="fa-solid fa-phone-volume text-sm"></i> Call Now</button>` : ''}
                     </div>
 
-                    <!-- Automatic Call Duration Badge -->
                     <div id="callDurationBadge" class="${currentWorkflow.callDuration && currentWorkflow.callDuration !== '0 mins 0 secs' ? 'flex' : 'hidden'} items-center gap-2.5 px-4 py-3 bg-emerald-50 border border-emerald-200 rounded-2xl text-xs font-bold text-emerald-900 shadow-2xs w-full">
                         <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
                         <span>Call Duration: <b id="durationText" class="text-emerald-800 text-sm">${currentWorkflow.callDuration}</b></span>
@@ -432,7 +468,6 @@
                         </select>
                     </div>
 
-                    <!-- Direct Submit Extra Options Panel for Unreachable / Not Interested -->
                     <div id="callNotConnectedExtra" class="space-y-4 pt-4 border-t border-slate-100 ${isDirectSubmit ? '' : 'hidden'}">
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
                             <i class="fa-solid fa-calendar-days text-emerald-600"></i> Schedule Follow-Up for this lead?
@@ -458,7 +493,7 @@
                     </div>
 
                     <div class="pt-4 border-t border-slate-100 flex justify-end">
-                        <button id="step1NextBtn" onclick="${isDirectSubmit ? `submitCallNotConnected('${task._id}')` : `proceedToStep2('${task._id}')`}" 
+                        <button type="button" id="step1NextBtn" onclick="${isDirectSubmit ? `submitCallNotConnected('${task._id}')` : `proceedToStep2('${task._id}')`}" 
                             class="${isDirectSubmit ? 'px-8 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-2xl shadow-xl shadow-emerald-600/30' : 'px-7 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-2xl shadow-lg shadow-emerald-600/25'} transition flex items-center gap-2 cursor-pointer">
                             ${isDirectSubmit ? `<span>Submit Call Outcome</span> <i class="fa-solid fa-floppy-disk text-base"></i>` : `<span>Next: Lead Temperature</span> <i class="fa-solid fa-arrow-right"></i>`}
                         </button>
@@ -496,7 +531,6 @@
 
             currentWorkflow.mainCategory = mainCategory;
 
-            // Toggle Direct Submit panel and button action dynamically
             if (notConnectedExtra && step1NextBtn) {
                 const activeTaskId = currentWorkflow.taskId || (pendingTasks[0] ? pendingTasks[0]._id : '');
                 const isDirectSubmit = mainCategory === 'Call Not Connected' || mainCategory === 'Call Connected — Not Interested';
@@ -551,7 +585,6 @@
                 }
             }
 
-            // Stop timer automatically if active
             isCallActive = false;
             if (callTimerInterval) clearInterval(callTimerInterval);
 
@@ -606,7 +639,6 @@
                 return;
             }
 
-            // Stop timer automatically if left running upon proceeding
             isCallActive = false;
             if (callTimerInterval) clearInterval(callTimerInterval);
 
@@ -617,7 +649,6 @@
             renderStep2();
         }
 
-        // --- STEP 2: Lead Temperature Selection & Requirements Gathering ---
         function renderStep2() {
             const container = document.getElementById('singleTaskContainer');
 
@@ -692,10 +723,10 @@
                     </div>
 
                     <div class="pt-6 border-t border-slate-100 flex justify-between items-center">
-                        <button onclick="renderStep1()" class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl text-xs font-bold transition flex items-center gap-2 cursor-pointer shadow-2xs">
+                        <button type="button" onclick="renderStep1()" class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl text-xs font-bold transition flex items-center gap-2 cursor-pointer shadow-2xs">
                             <i class="fa-solid fa-arrow-left"></i> Back
                         </button>
-                        <button onclick="proceedToStep3()" class="px-7 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-2xl shadow-lg shadow-emerald-600/25 transition flex items-center gap-2 cursor-pointer">
+                        <button type="button" onclick="proceedToStep3()" class="px-7 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-2xl shadow-lg shadow-emerald-600/25 transition flex items-center gap-2 cursor-pointer">
                             <span>Next: Follow-Up & Visit</span> <i class="fa-solid fa-arrow-right"></i>
                         </button>
                     </div>
@@ -767,7 +798,6 @@
             renderStep3();
         }
 
-        // --- STEP 3: Independent Follow-Up & Expanded Site Visit Schedule Logic ---
         function renderStep3() {
             const container = document.getElementById('singleTaskContainer');
 
@@ -779,7 +809,6 @@
                         <p class="text-xs text-slate-500 mt-1">Temperature: <b class="text-slate-800">${currentWorkflow.leadTemp} (${currentWorkflow.tempSubOption})</b></p>
                     </div>
 
-                    <!-- Follow-up Required Question -->
                     <div class="bg-slate-50/80 p-5 sm:p-6 rounded-3xl border border-slate-200/80 space-y-4 shadow-inner">
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
                             <i class="fa-solid fa-calendar-days text-emerald-600"></i> Is a Follow-Up Required for this lead?
@@ -815,7 +844,6 @@
                         </div>
                     </div>
 
-                    <!-- Independent Site Visit Schedule Question -->
                     <div id="visitScheduleContainer" class="bg-slate-50/80 p-5 sm:p-6 rounded-3xl border border-slate-200/80 space-y-4 shadow-inner">
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
                             <i class="fa-solid fa-map-location-dot text-emerald-600"></i> Would you like to schedule a Site Visit?
@@ -860,10 +888,10 @@
                     </div>
 
                     <div class="pt-6 border-t border-slate-100 flex justify-between items-center">
-                        <button onclick="renderStep2()" class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl text-xs font-bold transition flex items-center gap-2 cursor-pointer shadow-2xs">
+                        <button type="button" onclick="renderStep2()" class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl text-xs font-bold transition flex items-center gap-2 cursor-pointer shadow-2xs">
                             <i class="fa-solid fa-arrow-left"></i> Back
                         </button>
-                        <button onclick="submitFinalWorkflow()" class="px-8 py-4 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-2xl shadow-xl shadow-emerald-600/30 transition flex items-center gap-2 cursor-pointer">
+                        <button type="button" onclick="submitFinalWorkflow()" class="px-8 py-4 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-2xl shadow-xl shadow-emerald-600/30 transition flex items-center gap-2 cursor-pointer">
                             <i class="fa-solid fa-floppy-disk text-base"></i> Submit Complete Call Outcome
                         </button>
                     </div>
