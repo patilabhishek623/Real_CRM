@@ -7,7 +7,6 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <title>Real_Crm - Real Estate Enterprise Suite</title>
-    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -17,16 +16,13 @@
 </head>
 <body class="h-full flex items-center justify-center p-4 sm:p-6 relative selection:bg-blue-600 selection:text-white">
 
-    <!-- Bright Real Estate Background Image with Soft Light Gradient Overlay -->
     <div class="absolute inset-0 z-0">
         <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2000&auto=format&fit=crop" alt="Luxury Real Estate Background" class="w-full h-full object-cover object-center">
         <div class="absolute inset-0 bg-gradient-to-tr from-slate-100/90 via-blue-50/80 to-white/90 backdrop-blur-xs"></div>
     </div>
 
-    <!-- Main Authentication Container (Clean Light Glassmorphism Card) -->
     <div class="relative z-10 w-full max-w-md bg-white/90 backdrop-blur-xl border border-white/80 rounded-3xl shadow-2xl shadow-slate-300/60 p-6 sm:p-10 text-slate-800">
         
-        <!-- Enterprise Branding Header -->
         <div class="text-center mb-8">
             <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl shadow-lg shadow-blue-600/20 mb-4 text-white">
                 <i class="fa-solid fa-building-user text-2xl"></i>
@@ -38,7 +34,6 @@
             <p class="text-slate-500 text-xs sm:text-sm mt-1">Sign in to manage leads, follow-ups & site visits</p>
         </div>
 
-        <!-- Login Form -->
         <form id="loginForm" class="space-y-4 sm:space-y-5" autocomplete="off">
             <div>
                 <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-2">Username / Agent ID</label>
@@ -69,10 +64,8 @@
             </button>
         </form>
 
-        <!-- Error Notification Area -->
         <div id="error" class="mt-4 text-center text-xs sm:text-sm font-semibold text-rose-600 min-h-[20px]"></div>
 
-        <!-- Footer Help info -->
         <div class="mt-8 text-center border-t border-slate-100 pt-5 text-xs text-slate-400">
             Need assistance or credentials? Contact your <span class="text-slate-700 font-semibold">System Team Lead</span>.
         </div>
@@ -80,7 +73,8 @@
 
     <script>
         function clearCrmSession() {
-            sessionStorage.clear();
+            sessionStorage.removeItem('crm_username');
+            sessionStorage.removeItem('crm_role');
             localStorage.removeItem('crm_username');
             localStorage.removeItem('crm_role');
         }
@@ -97,16 +91,15 @@
             if (err) err.textContent = '';
         }
 
+        // Clear any leftover session when landing on the login page
         resetLoginState();
 
+        // When restored from Chrome bfcache (for example, after clicking Back), reset cleanly
         window.addEventListener('pageshow', (event) => {
-            resetLoginState();
             if (event.persisted) {
-                window.location.reload();
+                resetLoginState();
             }
         });
-
-        window.addEventListener('pagehide', clearCrmSession);
 
         document.getElementById('loginForm').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -137,21 +130,17 @@
                 });
                 const data = await response.json();
 
-                if (
-                    response.ok &&
-                    data &&
-                    data.success === true &&
-                    typeof data.username === 'string' &&
-                    data.username.trim() !== '' &&
-                    (data.role === 'teamlead' || data.role === 'teammember')
-                ) {
-                    sessionStorage.setItem('crm_username', data.username.trim());
-                    sessionStorage.setItem('crm_role', data.role);
+                const normalizedRole = typeof data?.role === 'string' ? data.role.trim().toLowerCase() : '';
+                const resolvedUser = (typeof data?.username === 'string' && data.username.trim()) ? data.username.trim() : username;
 
-                    if (data.role === 'teamlead') {
-                        window.location.replace('teamlead.html');
+                if (response.ok && data && data.success === true && (normalizedRole === 'teamlead' || normalizedRole === 'teammember')) {
+                    sessionStorage.setItem('crm_username', resolvedUser);
+                    sessionStorage.setItem('crm_role', normalizedRole);
+
+                    if (normalizedRole === 'teamlead') {
+                        window.location.href = 'teamlead.html';
                     } else {
-                        window.location.replace('teammember.html');
+                        window.location.href = 'teammember.html';
                     }
                 } else {
                     clearCrmSession();
