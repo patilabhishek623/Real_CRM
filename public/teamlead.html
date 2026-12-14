@@ -3,7 +3,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>Team Lead Dashboard - Real_Crm</title>
+    <script>
+        function enforceTeamLeadSession() {
+            const user = sessionStorage.getItem('crm_username');
+            const role = sessionStorage.getItem('crm_role');
+            if (!user || !user.trim() || role !== 'teamlead') {
+                sessionStorage.clear();
+                localStorage.removeItem('crm_username');
+                localStorage.removeItem('crm_role');
+                window.location.replace('/');
+            }
+        }
+
+        enforceTeamLeadSession();
+
+        window.addEventListener('pagehide', () => {
+            sessionStorage.clear();
+        });
+
+        window.addEventListener('pageshow', (event) => {
+            if (event.persisted) {
+                sessionStorage.clear();
+                window.location.replace('/');
+                return;
+            }
+            enforceTeamLeadSession();
+        });
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -231,7 +261,7 @@
         setInterval(updateClock, 1000);
         updateClock();
 
-        const currentUsername = localStorage.getItem('crm_username');
+        const currentUsername = sessionStorage.getItem('crm_username');
         if (currentUsername) {
             const badge = document.getElementById('activeUserBadge');
             if (badge) badge.innerHTML = `<i class="fa-solid fa-user-shield text-blue-600 mr-1.5"></i> Lead: <b>${currentUsername}</b>`;
@@ -356,8 +386,9 @@
 
         function handleLogout(e) {
             e.preventDefault();
+            sessionStorage.clear();
             localStorage.clear();
-            window.location.href = '/';
+            window.location.replace('/');
         }
 
         fetchDashboardData();
