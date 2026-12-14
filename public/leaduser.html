@@ -30,6 +30,8 @@
             if (event.persisted || !isValidLeadSession()) {
                 sessionStorage.removeItem('crm_username');
                 sessionStorage.removeItem('crm_role');
+                localStorage.removeItem('crm_username');
+                localStorage.removeItem('crm_role');
                 window.location.replace('/');
             }
         });
