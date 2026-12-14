@@ -3,7 +3,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>Add User & Collection - Real_Crm</title>
+    <script>
+        function isValidLeadSession() {
+            const user = sessionStorage.getItem('crm_username');
+            const role = sessionStorage.getItem('crm_role');
+            return Boolean(user && user.trim() && role && role.trim().toLowerCase() === 'teamlead');
+        }
+
+        function enforceLeadSession() {
+            if (!isValidLeadSession()) {
+                sessionStorage.removeItem('crm_username');
+                sessionStorage.removeItem('crm_role');
+                localStorage.removeItem('crm_username');
+                localStorage.removeItem('crm_role');
+                window.location.replace('/');
+            }
+        }
+
+        enforceLeadSession();
+
+        window.addEventListener('pageshow', (event) => {
+            if (event.persisted || !isValidLeadSession()) {
+                sessionStorage.removeItem('crm_username');
+                sessionStorage.removeItem('crm_role');
+                window.location.replace('/');
+            }
+        });
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -12,7 +42,7 @@
         .corporate-card {
             background: rgba(255, 255, 255, 0.98);
             backdrop-filter: blur(16px);
-            border: 1px solid #cbd5e1; /* Professional crisp border */
+            border: 1px solid #cbd5e1;
             box-shadow: 0 12px 30px -10px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.03);
         }
     </style>
@@ -174,7 +204,7 @@
         setInterval(updateClock, 1000);
         updateClock();
 
-        const currentUsername = localStorage.getItem('crm_username');
+        const currentUsername = sessionStorage.getItem('crm_username');
         if (currentUsername) {
             const badge = document.getElementById('activeUserBadge');
             if (badge) badge.innerHTML = `<i class="fa-solid fa-user-shield text-blue-600 mr-2"></i> Lead: <b>${currentUsername}</b>`;
@@ -184,6 +214,10 @@
 
         document.getElementById('addMemberForm').addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (!isValidLeadSession()) {
+                enforceLeadSession();
+                return;
+            }
             const username = document.getElementById('newUsername').value.trim();
             const password = document.getElementById('newPassword').value.trim();
             const msgDiv = document.getElementById('msg');
@@ -216,8 +250,9 @@
 
         function handleLogout(e) {
             e.preventDefault();
+            sessionStorage.clear();
             localStorage.clear();
-            window.location.href = '/';
+            window.location.replace('/');
         }
     </script>
 </body>
