@@ -271,66 +271,90 @@
             if (mobileBadge) mobileBadge.innerHTML = `<i class="fa-solid fa-user-shield text-blue-600 mr-1"></i> Lead: <b>${currentUsername}</b>`;
         }
 
+        function createMemberCard(m) {
+            const cleanName = m.username.trim().replace(/[^a-zA-Z0-9_]/g, '_');
+            const badge = document.createElement('div');
+            badge.className = 'w-full p-4 bg-white text-slate-800 text-xs font-semibold rounded-xl border border-slate-200/80 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 transition hover:border-blue-400 hover:shadow-md cursor-pointer';
+
+            badge.innerHTML = `
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xs flex-shrink-0">
+                        ${m.username.charAt(0).toUpperCase()}
+                    </div>
+                    <div>
+                        <span class="font-bold text-slate-900 text-sm block">${m.username}</span>
+                        <span class="text-[10px] text-slate-400 font-mono">tasks_${cleanName}</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                    <div class="assigned-badge px-3 py-1.5 bg-blue-50 text-blue-700 rounded-lg border border-blue-100 text-[11px] font-bold">
+                        <i class="fa-solid fa-list-check mr-1"></i> Assigned: <span class="assigned-val">...</span>
+                    </div>
+                    <div class="completed-badge px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg border border-emerald-100 text-[11px] font-bold">
+                        <i class="fa-solid fa-circle-check mr-1"></i> Completed: <span class="completed-val">...</span>
+                    </div>
+                </div>
+            `;
+            return badge;
+        }
+
         async function fetchDashboardData() {
             if (!isAuthenticatedTeamLead()) return;
+            const container = document.getElementById('memberListContainer');
+            const countElem = document.getElementById('memberCount');
+
             try {
                 const res = await fetch('/api/members');
                 const data = await res.json();
-                const container = document.getElementById('memberListContainer');
-                const countElem = document.getElementById('memberCount');
-                
-                container.innerHTML = '';
 
-                if (data.success && data.members.length > 0) {
-                    countElem.textContent = `${data.members.length} Active Member${data.members.length > 1 ? 's' : ''}`;
-                    
-                    for (const m of data.members) {
-                        let assignedTasks = [];
-                        let completedTasks = [];
-
-                        try {
-                            const taskRes = await fetch(`/api/member-tasks/${encodeURIComponent(m.username)}`);
-                            const taskData = await taskRes.json();
-                            if (taskData.success && taskData.tasks) {
-                                assignedTasks = taskData.tasks.filter(t => !t.status || t.status === 'Pending' || t.status === 'Initialized');
-                                completedTasks = taskData.tasks.filter(t => t.status === 'Completed');
-                            }
-                        } catch (err) {
-                            console.error(`Failed to fetch tasks for ${m.username}`);
-                        }
-
-                        const cleanName = m.username.trim().replace(/[^a-zA-Z0-9_]/g, '_');
-                        const badge = document.createElement('div');
-                        badge.className = 'w-full p-4 bg-white text-slate-800 text-xs font-semibold rounded-xl border border-slate-200/80 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 transition hover:border-blue-400 hover:shadow-md cursor-pointer';
-                        badge.onclick = () => openTaskModal(m.username, assignedTasks, completedTasks);
-
-                        badge.innerHTML = `
-                            <div class="flex items-center gap-3">
-                                <div class="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xs flex-shrink-0">
-                                    ${m.username.charAt(0).toUpperCase()}
-                                </div>
-                                <div>
-                                    <span class="font-bold text-slate-900 text-sm block">${m.username}</span>
-                                    <span class="text-[10px] text-slate-400 font-mono">tasks_${cleanName}</span>
-                                </div>
-                            </div>
-                            <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
-                                <div class="px-3 py-1.5 bg-blue-50 text-blue-700 rounded-lg border border-blue-100 text-[11px] font-bold">
-                                    <i class="fa-solid fa-list-check mr-1"></i> Assigned: ${assignedTasks.length}
-                                </div>
-                                <div class="px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg border border-emerald-100 text-[11px] font-bold">
-                                    <i class="fa-solid fa-circle-check mr-1"></i> Completed: ${completedTasks.length}
-                                </div>
-                            </div>
-                        `;
-                        container.appendChild(badge);
-                    }
-                } else {
+                if (!data.success || !Array.isArray(data.members) || data.members.length === 0) {
                     countElem.textContent = '0 Members';
                     container.innerHTML = '<span class="text-xs text-slate-400 italic py-4 block text-center w-full">No team members created yet. Use the sidebar menu to add one.</span>';
+                    return;
                 }
+
+                countElem.textContent = `${data.members.length} Active Member${data.members.length > 1 ? 's' : ''}`;
+
+                // Render all member cards immediately so UI appears right away
+                const fragment = document.createDocumentFragment();
+                const cardEntries = data.members.map((m) => {
+                    const card = createMemberCard(m);
+                    fragment.appendChild(card);
+                    return { member: m, card, assignedTasks: [], completedTasks: [] };
+                });
+
+                container.innerHTML = '';
+                container.appendChild(fragment);
+
+                // Fetch all member tasks in parallel instead of one-by-one
+                await Promise.all(
+                    cardEntries.map(async (entry) => {
+                        try {
+                            const taskRes = await fetch(`/api/member-tasks/${encodeURIComponent(entry.member.username)}`);
+                            const taskData = await taskRes.json();
+                            if (taskData.success && Array.isArray(taskData.tasks)) {
+                                entry.assignedTasks = taskData.tasks.filter(
+                                    (t) => !t.status || t.status === 'Pending' || t.status === 'Initialized'
+                                );
+                                entry.completedTasks = taskData.tasks.filter((t) => t.status === 'Completed');
+                            }
+                        } catch (err) {
+                            console.error(`Failed to fetch tasks for ${entry.member.username}`, err);
+                        }
+
+                        const assignedEl = entry.card.querySelector('.assigned-val');
+                        const completedEl = entry.card.querySelector('.completed-val');
+                        if (assignedEl) assignedEl.textContent = String(entry.assignedTasks.length);
+                        if (completedEl) completedEl.textContent = String(entry.completedTasks.length);
+
+                        entry.card.onclick = () =>
+                            openTaskModal(entry.member.username, entry.assignedTasks, entry.completedTasks);
+                    })
+                );
             } catch (err) {
-                console.error('Failed to load dashboard data');
+                console.error('Failed to load dashboard data', err);
+                countElem.textContent = 'Error';
+                container.innerHTML = '<span class="text-xs text-rose-600 py-4 block text-center w-full">Could not load team members. Please refresh.</span>';
             }
         }
 
