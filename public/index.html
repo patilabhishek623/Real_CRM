@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>Real_Crm - Real Estate Enterprise Suite</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -36,14 +39,14 @@
         </div>
 
         <!-- Login Form -->
-        <form id="loginForm" class="space-y-4 sm:space-y-5">
+        <form id="loginForm" class="space-y-4 sm:space-y-5" autocomplete="off">
             <div>
                 <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-2">Username / Agent ID</label>
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 text-sm">
                         <i class="fa-solid fa-user-tie"></i>
                     </span>
-                    <input type="text" id="username" required autocomplete="off" placeholder="Enter username (e.g. lead or member)" 
+                    <input type="text" id="username" name="crm_user_field" required autocomplete="off" placeholder="Enter username (e.g. lead or member)" 
                         class="w-full pl-11 pr-4 py-3 sm:py-3.5 bg-slate-50/80 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 text-slate-900 placeholder-slate-400 text-sm transition">
                 </div>
             </div>
@@ -54,13 +57,13 @@
                     <span class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 text-sm">
                         <i class="fa-solid fa-lock"></i>
                     </span>
-                    <input type="password" id="password" required autocomplete="off" placeholder="••••••••" 
+                    <input type="password" id="password" name="crm_pass_field" required autocomplete="new-password" placeholder="••••••••" 
                         class="w-full pl-11 pr-4 py-3 sm:py-3.5 bg-slate-50/80 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 text-slate-900 placeholder-slate-400 text-sm transition">
                 </div>
             </div>
 
-            <button type="submit" 
-                class="w-full py-3.5 sm:py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm rounded-2xl shadow-lg shadow-blue-600/25 transition-all duration-200 transform active:scale-95 flex items-center justify-center gap-2.5 cursor-pointer mt-2">
+            <button type="submit" id="submitBtn"
+                class="w-full py-3.5 sm:py-4 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm rounded-2xl shadow-lg shadow-blue-600/25 transition-all duration-200 transform active:scale-95 flex items-center justify-center gap-2.5 cursor-pointer mt-2">
                 <span>Sign In to Workspace</span>
                 <i class="fa-solid fa-arrow-right-to-bracket text-xs"></i>
             </button>
@@ -77,34 +80,62 @@
 
     <script>
         function clearCrmSession() {
-            sessionStorage.removeItem('crm_username');
-            sessionStorage.removeItem('crm_role');
+            sessionStorage.clear();
             localStorage.removeItem('crm_username');
             localStorage.removeItem('crm_role');
         }
 
-        // Clear any leftover session on load and reset form inputs
-        clearCrmSession();
-        document.getElementById('loginForm').reset();
+        function resetLoginState() {
+            clearCrmSession();
+            const form = document.getElementById('loginForm');
+            if (form) form.reset();
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('error').textContent = '';
+        }
 
-        // Force fresh login state if restored from browser back/forward cache (bfcache)
+        // 1. Wipe session immediately on landing
+        resetLoginState();
+
+        // 2. Trap Chrome Back/Forward button (<- / ->) so it cannot bypass or restore cached state
+        history.pushState(null, '', location.href);
+        window.addEventListener('popstate', () => {
+            resetLoginState();
+            history.pushState(null, '', location.href);
+        });
+
+        // 3. Wipe session if restored from Chrome's Back-Forward Cache (bfcache)
         window.addEventListener('pageshow', (event) => {
+            resetLoginState();
             if (event.persisted) {
-                clearCrmSession();
-                document.getElementById('loginForm').reset();
-                document.getElementById('error').textContent = '';
+                window.location.reload();
             }
         });
 
-        // Clear session when leaving or closing the page
+        // 4. Clear session when leaving or closing the page
         window.addEventListener('pagehide', clearCrmSession);
 
         document.getElementById('loginForm').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const username = document.getElementById('username').value.trim();
-            const password = document.getElementById('password').value.trim();
+            const usernameInput = document.getElementById('username');
+            const passwordInput = document.getElementById('password');
+            const submitBtn = document.getElementById('submitBtn');
             const errorDiv = document.getElementById('error');
+
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value.trim();
             errorDiv.textContent = '';
+
+            // Block login strictly if username or password is empty
+            if (!username || !password) {
+                clearCrmSession();
+                errorDiv.textContent = 'Both username and password are required to sign in.';
+                if (!username) usernameInput.focus();
+                else passwordInput.focus();
+                return;
+            }
+
+            submitBtn.disabled = true;
 
             try {
                 const response = await fetch('/api/login', {
@@ -114,20 +145,33 @@
                 });
                 const data = await response.json();
 
-                if (data.success) {
-                    sessionStorage.setItem('crm_username', data.username);
+                // Verify response is valid and contains non-empty user + allowed role
+                if (
+                    response.ok &&
+                    data &&
+                    data.success === true &&
+                    typeof data.username === 'string' &&
+                    data.username.trim() !== '' &&
+                    (data.role === 'teamlead' || data.role === 'teammember')
+                ) {
+                    sessionStorage.setItem('crm_username', data.username.trim());
                     sessionStorage.setItem('crm_role', data.role);
 
                     if (data.role === 'teamlead') {
                         window.location.replace('teamlead.html');
-                    } else if (data.role === 'teammember') {
+                    } else {
                         window.location.replace('teammember.html');
                     }
                 } else {
-                    errorDiv.textContent = data.message || 'Invalid username or password.';
+                    clearCrmSession();
+                    passwordInput.value = '';
+                    errorDiv.textContent = (data && data.message) || 'Invalid username or password.';
                 }
             } catch (err) {
+                clearCrmSession();
                 errorDiv.textContent = 'Unable to connect to server backend.';
+            } finally {
+                submitBtn.disabled = false;
             }
         });
     </script>
