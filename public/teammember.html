@@ -3,8 +3,39 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>Team Member Dashboard - Real_Crm</title>
-    <!-- Tailwind CSS CDN -->
+    <script>
+        function isValidMemberSession() {
+            const user = sessionStorage.getItem('crm_username');
+            const role = sessionStorage.getItem('crm_role');
+            return Boolean(user && user.trim() && role && role.trim().toLowerCase() === 'teammember');
+        }
+
+        function enforceMemberSession() {
+            if (!isValidMemberSession()) {
+                sessionStorage.removeItem('crm_username');
+                sessionStorage.removeItem('crm_role');
+                localStorage.removeItem('crm_username');
+                localStorage.removeItem('crm_role');
+                window.location.replace('/');
+            }
+        }
+
+        enforceMemberSession();
+
+        window.addEventListener('pageshow', (event) => {
+            if (event.persisted || !isValidMemberSession()) {
+                sessionStorage.removeItem('crm_username');
+                sessionStorage.removeItem('crm_role');
+                localStorage.removeItem('crm_username');
+                localStorage.removeItem('crm_role');
+                window.location.replace('/');
+            }
+        });
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -29,7 +60,6 @@
             }
         }
     </script>
-    <!-- Inter Font & FontAwesome Icons -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -115,33 +145,28 @@
             
             <!-- Right Toolbar -->
             <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
-                <!-- Mobile Quick Status Pill -->
-                <button onclick="toggleMobileStatus()" id="mobileStatusBtn" class="md:hidden px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold flex items-center gap-1.5 active:scale-95 transition shadow-2xs">
+                <button type="button" onclick="toggleMobileStatus()" id="mobileStatusBtn" class="md:hidden px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold flex items-center gap-1.5 active:scale-95 transition shadow-2xs cursor-pointer">
                     <span id="mobileStatusDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                     <span id="mobileStatusLabel">Active</span>
                 </button>
 
-                <!-- Desktop Status Segmented Control -->
                 <div class="hidden md:flex items-center bg-slate-100/90 p-1 rounded-xl border border-slate-200/80">
-                    <button onclick="setStatus('Online')" id="statusOnline" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-emerald-600 text-white shadow-xs cursor-pointer">
+                    <button type="button" onclick="setStatus('Online')" id="statusOnline" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-emerald-600 text-white shadow-xs cursor-pointer">
                         <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span> Active
                     </button>
-                    <button onclick="setStatus('Away')" id="statusAway" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">Away</button>
+                    <button type="button" onclick="setStatus('Away')" id="statusAway" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">Away</button>
                 </div>
 
-                <!-- Logged-in Member Profile Chip -->
                 <div id="activeUserBadge" class="hidden lg:flex items-center gap-2.5 bg-slate-50 hover:bg-slate-100/80 transition px-3.5 py-1.5 rounded-xl border border-slate-200/90">
                     <div id="headerUserAvatar" class="w-6 h-6 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">M</div>
                     <span class="text-xs font-semibold text-slate-700" id="headerUserName">Member</span>
                 </div>
                 
-                <!-- Notification Bell -->
-                <button onclick="triggerNotificationCenter()" aria-label="Notifications" class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white hover:bg-slate-50 active:scale-95 text-slate-600 hover:text-emerald-700 transition border border-slate-200 flex items-center justify-center shadow-2xs cursor-pointer">
+                <button type="button" onclick="triggerNotificationCenter()" aria-label="Notifications" class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white hover:bg-slate-50 active:scale-95 text-slate-600 hover:text-emerald-700 transition border border-slate-200 flex items-center justify-center shadow-2xs cursor-pointer">
                     <i class="fa-regular fa-bell text-sm sm:text-base"></i>
                     <span id="notifIndicatorDot" class="absolute top-2 right-2 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-white"></span>
                 </button>
 
-                <!-- Logout Action -->
                 <a href="/" onclick="handleLogout(event)" aria-label="Logout" class="inline-flex items-center justify-center gap-1.5 h-9 sm:h-10 px-3 sm:px-4 bg-rose-50 hover:bg-rose-600 active:scale-95 text-rose-700 hover:text-white font-bold text-xs rounded-xl transition border border-rose-200 hover:border-rose-600 shadow-2xs cursor-pointer">
                     <i class="fa-solid fa-right-from-bracket"></i>
                     <span class="hidden sm:inline">Logout</span>
@@ -194,7 +219,6 @@
                             <span id="sidebarVisitCount" class="ml-auto bg-teal-50 text-teal-700 text-xs font-bold px-2.5 py-0.5 rounded-full border border-teal-200">0</span>
                         </a>
                         
-                        <!-- Negotiation Menu right after Visits -->
                         <a href="negotation.html" class="nav-link flex items-center gap-3 px-3.5 py-2.5 text-slate-600 hover:bg-slate-100/90 hover:text-slate-900 font-semibold rounded-xl text-sm group">
                             <span class="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-orange-50 text-slate-500 group-hover:text-orange-600 flex items-center justify-center text-xs transition">
                                 <i class="fa-solid fa-handshake"></i>
@@ -203,7 +227,6 @@
                             <span id="sidebarNegotiationCount" class="ml-auto bg-orange-50 text-orange-700 text-xs font-bold px-2.5 py-0.5 rounded-full border border-orange-200">0</span>
                         </a>
                         
-                        <!-- Daily Login Menu right after Negotiation -->
                         <a href="userdailylogin.html" class="nav-link flex items-center gap-3 px-3.5 py-2.5 text-slate-600 hover:bg-slate-100/90 hover:text-slate-900 font-semibold rounded-xl text-sm group">
                             <span class="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-purple-50 text-slate-500 group-hover:text-purple-600 flex items-center justify-center text-xs transition">
                                 <i class="fa-solid fa-business-time"></i>
@@ -239,7 +262,6 @@
             
             <!-- Hero Welcome Banner -->
             <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 rounded-2xl p-5 sm:p-7 lg:p-8 text-white shadow-xl relative overflow-hidden border border-slate-800/90">
-                <!-- Decorative Gradient Orbs & Grid -->
                 <div class="absolute -right-16 -top-16 w-72 h-72 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
                 <div class="absolute right-1/3 -bottom-24 w-60 h-60 bg-teal-500/15 rounded-full blur-3xl pointer-events-none"></div>
                 
@@ -257,7 +279,6 @@
                         </p>
                     </div>
 
-                    <!-- Right Hero Quick Summary Pill (Desktop) -->
                     <div class="hidden sm:flex items-center gap-4 bg-white/[0.06] backdrop-blur-md border border-white/10 rounded-2xl p-4 flex-shrink-0">
                         <div class="w-12 h-12 rounded-xl bg-emerald-500/20 border border-emerald-400/20 flex items-center justify-center text-emerald-300 text-xl">
                             <i class="fa-solid fa-headset"></i>
@@ -269,7 +290,6 @@
                         </div>
                     </div>
 
-                    <!-- Mobile & Tablet Target Bar (Hidden on lg+) -->
                     <div class="lg:hidden pt-3.5 border-t border-white/10">
                         <div class="flex items-center justify-between text-xs mb-2">
                             <span class="font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
@@ -286,7 +306,6 @@
 
             <!-- KPI Metric Cards Grid -->
             <div class="grid grid-cols-2 sm:grid-cols-3 2xl:grid-cols-6 gap-3.5 sm:gap-4">
-                <!-- Total Assigned -->
                 <div class="kpi-card p-4 sm:p-5 rounded-2xl">
                     <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 to-indigo-500"></div>
                     <div class="flex items-start justify-between gap-2">
@@ -303,7 +322,6 @@
                     </p>
                 </div>
 
-                <!-- Pending Actions -->
                 <div class="kpi-card p-4 sm:p-5 rounded-2xl">
                     <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 to-yellow-500"></div>
                     <div class="flex items-start justify-between gap-2">
@@ -320,7 +338,6 @@
                     </p>
                 </div>
 
-                <!-- Completed Calls -->
                 <div class="kpi-card p-4 sm:p-5 rounded-2xl">
                     <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 to-green-500"></div>
                     <div class="flex items-start justify-between gap-2">
@@ -337,7 +354,6 @@
                     </p>
                 </div>
 
-                <!-- Follow-ups Due -->
                 <div class="kpi-card p-4 sm:p-5 rounded-2xl">
                     <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-indigo-500 to-violet-500"></div>
                     <div class="flex items-start justify-between gap-2">
@@ -354,7 +370,6 @@
                     </p>
                 </div>
 
-                <!-- Site Visits -->
                 <div class="kpi-card p-4 sm:p-5 rounded-2xl">
                     <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-teal-500 to-cyan-500"></div>
                     <div class="flex items-start justify-between gap-2">
@@ -371,7 +386,6 @@
                     </p>
                 </div>
 
-                <!-- Negotiations -->
                 <div class="kpi-card p-4 sm:p-5 rounded-2xl">
                     <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-500 to-rose-500"></div>
                     <div class="flex items-start justify-between gap-2">
@@ -489,12 +503,11 @@
                         </p>
                     </div>
 
-                    <!-- Filter Chips + Search Bar -->
                     <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                         <div class="flex items-center bg-slate-100/90 p-1 rounded-xl border border-slate-200/80 text-xs font-semibold">
-                            <button onclick="setFeedFilter('all')" id="filterAllBtn" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-2xs transition cursor-pointer">All</button>
-                            <button onclick="setFeedFilter('pending')" id="filterPendingBtn" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">Pending</button>
-                            <button onclick="setFeedFilter('completed')" id="filterCompletedBtn" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">Done</button>
+                            <button type="button" onclick="setFeedFilter('all')" id="filterAllBtn" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-2xs transition cursor-pointer">All</button>
+                            <button type="button" onclick="setFeedFilter('pending')" id="filterPendingBtn" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">Pending</button>
+                            <button type="button" onclick="setFeedFilter('completed')" id="filterCompletedBtn" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">Done</button>
                         </div>
 
                         <div class="relative w-full sm:w-64">
@@ -515,7 +528,7 @@
         </main>
     </div>
 
-    <!-- Mobile & Tablet Sticky Bottom Navigation Bar (Visible below lg breakpoint) -->
+    <!-- Mobile & Tablet Sticky Bottom Navigation Bar -->
     <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-xl border-t border-slate-200/90 px-1.5 py-2 z-50 shadow-[0_-6px_20px_-6px_rgba(15,23,42,0.1)]">
         <div class="max-w-2xl mx-auto grid grid-cols-6 gap-1 items-center text-center">
             <a href="teammember.html" class="flex flex-col items-center justify-center py-1 rounded-xl bg-emerald-50/80 text-emerald-700 font-bold text-[10px] leading-tight gap-1">
@@ -550,9 +563,7 @@
     <!-- Toast Notification Container -->
     <div id="toastContainer" class="fixed bottom-20 lg:bottom-6 left-4 right-4 sm:left-auto sm:right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- JavaScript Controller -->
     <script>
-        // Live Clock
         function updateClock() {
             const now = new Date();
             const options = { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
@@ -562,11 +573,9 @@
         setInterval(updateClock, 1000);
         updateClock();
 
-        // Active Session Check
-        const currentUsername = localStorage.getItem('crm_username');
-        if (!currentUsername) {
-            showToast('No active session found. Redirecting to login...', 'error');
-            setTimeout(() => { window.location.href = '/'; }, 1000);
+        const currentUsername = sessionStorage.getItem('crm_username');
+        if (!isValidMemberSession()) {
+            enforceMemberSession();
         }
 
         const safeUser = currentUsername || 'Member';
@@ -583,9 +592,11 @@
         let currentStatusState = 'Online';
         let activeFeedFilter = 'all';
 
-        // Fetch Data from Backend API Safely
         async function loadDashboardData() {
-            if (!currentUsername) return;
+            if (!isValidMemberSession()) {
+                enforceMemberSession();
+                return;
+            }
             try {
                 const resTasks = await fetch(`/api/member-tasks/${encodeURIComponent(currentUsername)}`);
                 const dataTasks = await resTasks.json();
@@ -627,13 +638,11 @@
             document.getElementById('sidebarVisitCount').textContent = visitsCount;
             document.getElementById('sidebarNegotiationCount').textContent = negotiations;
 
-            // Mobile bottom bar indicator dots
             const pendingDot = document.getElementById('mobileBottomPendingBadge');
             if (pendingDot) pendingDot.classList.toggle('hidden', pending === 0);
             const negDot = document.getElementById('mobileBottomNegotiationBadge');
             if (negDot) negDot.classList.toggle('hidden', negotiations === 0);
 
-            // Target progress calculation
             const pct = total > 0 ? Math.min(100, Math.round((completed / Math.max(50, total)) * 100)) : 0;
             document.getElementById('targetPercent').textContent = `${pct}%`;
             document.getElementById('targetProgressBar').style.width = `${pct}%`;
@@ -643,7 +652,6 @@
             if (mobilePct) mobilePct.textContent = `${pct}%`;
             if (mobileBar) mobileBar.style.width = `${pct}%`;
 
-            // Hero completion rate
             const completionRate = total > 0 ? Math.round((completed / total) * 100) : 0;
             const heroRateEl = document.getElementById('heroCompletionRate');
             if (heroRateEl) heroRateEl.textContent = `${completionRate}%`;
@@ -807,9 +815,9 @@
 
         function handleLogout(e) {
             e.preventDefault();
+            sessionStorage.clear();
             localStorage.clear();
-            showToast('Logged out successfully...', 'success');
-            setTimeout(() => { window.location.href = '/'; }, 800);
+            window.location.replace('/');
         }
 
         loadDashboardData();
