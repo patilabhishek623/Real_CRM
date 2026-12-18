@@ -105,11 +105,11 @@ function getMemberTaskModel(username) {
 }
 
 // --- Helper: Get Local YYYY-MM-DD Date String (IST) ---
-function getLocalDateString() {
-    const now = new Date();
+
+function getLocalDateString(dateObj = new Date()) {
     const options = { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' };
     const formatter = new Intl.DateTimeFormat('en-CA', options);
-    return formatter.format(now);
+    return formatter.format(dateObj);
 }
 
 // --- Explicit HTML Routes (Serving from 'public' folder) ---
