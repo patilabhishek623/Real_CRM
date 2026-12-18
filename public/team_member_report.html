@@ -295,7 +295,25 @@
         // Check if call counts as Connected
         function isCallConnected(call) {
             const val = (call.callConnected || '').toLowerCase().trim();
-            return val === 'yes' || val === 'connected' || val === 'completed';
+            if (!val) return false;
+
+            // Exclude explicit "not connected" / "unconnected" / "no" values
+            if (
+                val === 'no' ||
+                val.includes('not connected') ||
+                val.includes('not_connected') ||
+                val.includes('unconnected') ||
+                val.includes('disconnected')
+            ) {
+                return false;
+            }
+
+            // Any value containing "connected" (e.g. "Call Connected — Not Interested"), "yes", or "completed" counts as Connected
+            return (
+                val.includes('connected') ||
+                val === 'yes' ||
+                val === 'completed'
+            );
         }
 
         // Parse duration string like "2 mins 35 secs" or "1 hr 5 mins 10 secs" or "02:35" into total seconds
@@ -677,7 +695,7 @@
                 const connected = isCallConnected(call);
 
                 const connBadge = connected
-                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Yes</span>`
+                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> ${escapeHtml(call.callConnected || 'Yes')}</span>`
                     : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> ${escapeHtml(call.callConnected || 'No')}</span>`;
 
                 let tempBadge = '<span class="text-slate-400 text-xs">-</span>';
