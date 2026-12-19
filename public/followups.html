@@ -34,16 +34,18 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
         body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
-        .corporate-card {
+        .corporate-card,
+        .glass-panel {
             background: rgba(255, 255, 255, 0.98);
             backdrop-filter: blur(20px);
             border: 1px solid #e2e8f0;
             box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.03);
             transition: all 0.2s ease-in-out;
         }
+        .nav-link { transition: all 0.18s ease; }
     </style>
 </head>
-<body class="min-h-full text-slate-800 flex flex-col selection:bg-blue-600 selection:text-white relative pb-28 md:pb-8">
+<body class="min-h-full text-slate-800 flex flex-col selection:bg-blue-600 selection:text-white relative pb-28 lg:pb-8">
 
     <!-- Ambient Background Accents -->
     <div class="absolute inset-0 overflow-hidden pointer-events-none z-0">
@@ -80,29 +82,89 @@
     </header>
 
     <!-- Main Workspace Layout -->
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 w-full flex-grow grid grid-cols-1 md:grid-cols-4 gap-6 sm:gap-8 relative z-10">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 w-full flex-grow flex flex-col lg:flex-row gap-6 sm:gap-8 relative z-10">
         
-        <!-- Left Sidebar Navigation Menu (Desktop Only) -->
-        <aside class="hidden md:block md:col-span-1 space-y-4">
-            <div class="corporate-card rounded-2xl p-4 space-y-2 sticky top-28 border border-slate-200">
-                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-3 mb-3">Navigation Menu</p>
-                <a href="teammember.html" class="flex items-center gap-3.5 px-4 py-3 text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-semibold rounded-xl text-sm transition border border-transparent hover:border-slate-200">
-                    <i class="fa-solid fa-house w-5 text-slate-400 text-base"></i> Dashboard
-                </a>
-                <a href="assignedmembertask.html" class="flex items-center gap-3.5 px-4 py-3 text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-semibold rounded-xl text-sm transition border border-transparent hover:border-slate-200 group">
-                    <i class="fa-solid fa-list-check w-5 text-slate-400 group-hover:text-blue-600 transition text-base"></i> Assigned Tasks
-                </a>
-                <a href="followups.html" class="flex items-center gap-3.5 px-4 py-3 bg-blue-600 text-white font-bold rounded-xl text-sm shadow-md shadow-blue-600/20 transition border border-blue-600">
-                    <i class="fa-solid fa-calendar-days w-5 text-blue-100 text-base"></i> Follow Ups
-                </a>
-                <a href="visits.html" class="flex items-center gap-3.5 px-4 py-3 text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-semibold rounded-xl text-sm transition border border-transparent hover:border-slate-200 group">
-                    <i class="fa-solid fa-map-location-dot w-5 text-slate-400 group-hover:text-blue-600 transition text-base"></i> Visits
-                </a>
+        <!-- Left Navigation Sidebar (Desktop & Laptop: lg+) -->
+        <aside class="hidden lg:block w-[275px] xl:w-[290px] flex-shrink-0">
+            <div class="glass-panel rounded-2xl p-4 sticky top-28 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between px-3 pt-1 pb-3">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Workspace Menu</p>
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    </div>
+                    
+                    <nav class="space-y-1.5">
+                        <a href="teammember.html" class="nav-link flex items-center gap-3 px-3.5 py-2.5 text-slate-600 hover:bg-slate-100/90 hover:text-slate-900 font-semibold rounded-xl text-sm group">
+                            <span class="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-emerald-50 text-slate-500 group-hover:text-emerald-600 flex items-center justify-center text-xs transition">
+                                <i class="fa-solid fa-house"></i>
+                            </span>
+                            <span>Dashboard</span>
+                        </a>
+                        
+                        <a href="assignedmembertask.html" class="nav-link flex items-center gap-3 px-3.5 py-2.5 text-slate-600 hover:bg-slate-100/90 hover:text-slate-900 font-semibold rounded-xl text-sm group">
+                            <span class="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-emerald-50 text-slate-500 group-hover:text-emerald-600 flex items-center justify-center text-xs transition">
+                                <i class="fa-solid fa-list-check"></i>
+                            </span>
+                            <span class="truncate">Assigned Tasks</span>
+                            <span id="sidebarPendingCount" class="ml-auto bg-amber-50 text-amber-700 text-xs font-bold px-2.5 py-0.5 rounded-full border border-amber-200">0</span>
+                        </a>
+                        
+                        <a href="followups.html" class="nav-link flex items-center gap-3 px-3.5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold rounded-xl text-sm shadow-md shadow-blue-600/20 group">
+                            <span class="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center text-xs transition">
+                                <i class="fa-solid fa-calendar-days"></i>
+                            </span>
+                            <span class="truncate">Follow Ups</span>
+                            <span id="sidebarFollowupCount" class="ml-auto bg-white/20 text-white text-xs font-bold px-2.5 py-0.5 rounded-full border border-white/25">0</span>
+                        </a>
+                        
+                        <a href="visits.html" class="nav-link flex items-center gap-3 px-3.5 py-2.5 text-slate-600 hover:bg-slate-100/90 hover:text-slate-900 font-semibold rounded-xl text-sm group">
+                            <span class="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-teal-50 text-slate-500 group-hover:text-teal-600 flex items-center justify-center text-xs transition">
+                                <i class="fa-solid fa-map-location-dot"></i>
+                            </span>
+                            <span class="truncate">Visits</span>
+                            <span id="sidebarVisitCount" class="ml-auto bg-teal-50 text-teal-700 text-xs font-bold px-2.5 py-0.5 rounded-full border border-teal-200">0</span>
+                        </a>
+                        
+                        <a href="negotation.html" class="nav-link flex items-center gap-3 px-3.5 py-2.5 text-slate-600 hover:bg-slate-100/90 hover:text-slate-900 font-semibold rounded-xl text-sm group">
+                            <span class="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-orange-50 text-slate-500 group-hover:text-orange-600 flex items-center justify-center text-xs transition">
+                                <i class="fa-solid fa-handshake"></i>
+                            </span>
+                            <span class="truncate">Negotiation</span>
+                            <span id="sidebarNegotiationCount" class="ml-auto bg-orange-50 text-orange-700 text-xs font-bold px-2.5 py-0.5 rounded-full border border-orange-200">0</span>
+                        </a>
+                        
+                        <a href="userdailylogin.html" class="nav-link flex items-center gap-3 px-3.5 py-2.5 text-slate-600 hover:bg-slate-100/90 hover:text-slate-900 font-semibold rounded-xl text-sm group">
+                            <span class="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-purple-50 text-slate-500 group-hover:text-purple-600 flex items-center justify-center text-xs transition">
+                                <i class="fa-solid fa-business-time"></i>
+                            </span>
+                            <span class="truncate">Daily Login</span>
+                        </a>
+                    </nav>
+                </div>
+
+                <!-- Monthly Target Progress Card -->
+                <div class="pt-5 mt-5 border-t border-slate-200/80">
+                    <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 rounded-2xl p-4 text-white shadow-lg relative overflow-hidden border border-slate-800">
+                        <div class="absolute -right-6 -bottom-6 w-28 h-28 bg-emerald-500/20 rounded-full blur-2xl pointer-events-none"></div>
+                        <div class="flex items-center justify-between">
+                            <p class="text-[10px] uppercase font-bold tracking-wider text-emerald-400">Monthly Target</p>
+                            <i class="fa-solid fa-bullseye text-emerald-400/80 text-xs"></i>
+                        </div>
+                        <div class="flex items-baseline justify-between mt-2">
+                            <span id="targetPercent" class="text-2xl font-black tracking-tight">0%</span>
+                            <span class="text-xs text-slate-300 font-medium">Goal: 50 Leads</span>
+                        </div>
+                        <div class="w-full bg-slate-800/90 rounded-full h-2 mt-3 overflow-hidden ring-1 ring-white/10">
+                            <div id="targetProgressBar" class="bg-gradient-to-r from-emerald-500 via-emerald-400 to-teal-300 h-2 rounded-full transition-all duration-1000" style="width: 0%"></div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-2.5 leading-snug">Tracked via verified call dispositions.</p>
+                    </div>
+                </div>
             </div>
         </aside>
 
         <!-- Main Content Area -->
-        <main class="md:col-span-3 space-y-4 sm:space-y-6">
+        <main class="flex-1 min-w-0 space-y-4 sm:space-y-6">
             
             <!-- Corporate Banner -->
             <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-blue-950 rounded-2xl p-4 sm:p-8 text-white shadow-xl relative overflow-hidden flex justify-between items-center border border-slate-800">
@@ -175,8 +237,8 @@
         </main>
     </div>
 
-    <!-- Mobile Sticky Bottom Navigation Bar (Mobile Only) -->
-    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-3 z-50 flex items-center justify-around shadow-lg">
+    <!-- Mobile Sticky Bottom Navigation Bar (Mobile & Tablet < lg) -->
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-2.5 z-50 flex items-center justify-around shadow-lg">
         <a href="teammember.html" class="flex flex-col items-center text-slate-500 hover:text-slate-900 font-medium text-[10px] gap-1">
             <i class="fa-solid fa-house text-base"></i>
             <span>Dashboard</span>
@@ -193,10 +255,14 @@
             <i class="fa-solid fa-map-location-dot text-base"></i>
             <span>Visits</span>
         </a>
+        <a href="negotation.html" class="flex flex-col items-center text-slate-500 hover:text-slate-900 font-medium text-[10px] gap-1">
+            <i class="fa-solid fa-handshake text-base"></i>
+            <span>Negotiation</span>
+        </a>
     </nav>
 
     <!-- Toast Notification Container -->
-    <div id="toastContainer" class="fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <div id="toastContainer" class="fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- JavaScript Controller -->
     <script>
@@ -253,7 +319,6 @@
         let rawFollowUps = [];
         let currentFilter = 'today';
 
-        // Helper function to format date string (YYYY-MM-DD -> Date MonthName Year)
         function formatDateReadable(dateStr) {
             if (!dateStr) return 'N/A';
             const cleanDate = dateStr.split('T')[0];
@@ -271,6 +336,35 @@
             return cleanDate;
         }
 
+        async function loadSidebarCounts() {
+            if (!currentUsername) return;
+            try {
+                const res = await fetch(`/api/dashboard-summary/${encodeURIComponent(currentUsername)}`);
+                if (!res.ok) return;
+                const data = await res.json();
+                if (!data || !data.success) return;
+
+                const setText = (id, val) => {
+                    const el = document.getElementById(id);
+                    if (el && val !== undefined && val !== null) el.textContent = val;
+                };
+
+                setText('sidebarPendingCount', data.pendingTasks ?? data.assignedTasks ?? 0);
+                setText('sidebarFollowupCount', data.followups ?? rawFollowUps.length);
+                setText('sidebarVisitCount', data.visits ?? 0);
+                setText('sidebarNegotiationCount', data.negotiations ?? 0);
+
+                const verifiedLeads = Number(data.verifiedLeads ?? data.closedLeads ?? 0);
+                const goal = 50;
+                const pct = Math.min(100, Math.round((verifiedLeads / goal) * 100));
+                setText('targetPercent', `${pct}%`);
+                const bar = document.getElementById('targetProgressBar');
+                if (bar) bar.style.width = `${pct}%`;
+            } catch (_) {
+                // Keep defaults when summary endpoint is optional
+            }
+        }
+
         async function loadFollowUps() {
             if (!currentUsername) {
                 showEmpty();
@@ -286,6 +380,8 @@
                         const uniqueId = item.taskId || item._id || item.id || '';
                         return { ...item, uniqueId, category };
                     });
+                    const sidebarFollowupEl = document.getElementById('sidebarFollowupCount');
+                    if (sidebarFollowupEl) sidebarFollowupEl.textContent = rawFollowUps.length;
                     updateCounts();
                     filterTab(currentFilter);
                 } else {
@@ -300,7 +396,6 @@
             }
         }
 
-        // Strict String-Based Date Classification Logic (Avoids Timezone Shift)
         function classifyDate(dateStr) {
             if (!dateStr) return 'upcoming';
             const fDate = dateStr.split('T')[0];
@@ -377,7 +472,6 @@
             tableContainer.classList.remove('hidden');
             mobileCardContainer.classList.remove('hidden');
 
-            // Render Desktop Table Rows
             tbody.innerHTML = list.map(item => {
                 const badge = getCategoryBadge(item.category);
                 const formattedDate = formatDateReadable(item.followUpDate);
@@ -405,7 +499,6 @@
                 `;
             }).join('');
 
-            // Render Professional Mobile Cards
             mobileCardContainer.innerHTML = list.map(item => {
                 const badge = getCategoryBadge(item.category);
                 const formattedDate = formatDateReadable(item.followUpDate);
@@ -504,6 +597,7 @@
 
         if (currentUsername) {
             loadFollowUps();
+            loadSidebarCounts();
         }
     </script>
 </body>
