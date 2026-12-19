@@ -210,16 +210,27 @@
         setInterval(updateClock, 1000);
         updateClock();
 
-        const currentUsername = localStorage.getItem('crm_username') || localStorage.getItem('username') || sessionStorage.getItem('username');
-        
+        const currentUsername =
+            sessionStorage.getItem('crm_username') ||
+            localStorage.getItem('crm_username') ||
+            sessionStorage.getItem('username') ||
+            localStorage.getItem('username');
+
+        const activeUserBadge = document.getElementById('activeUserBadge');
+
         if (!currentUsername) {
+            if (activeUserBadge) {
+                activeUserBadge.innerHTML = `<i class="fa-solid fa-user-slash text-rose-600 mr-2"></i> No active session`;
+            }
             showToast('No active session found. Redirecting to login...', 'error');
             setTimeout(() => { window.location.href = '/'; }, 1000);
         } else {
+            sessionStorage.setItem('crm_username', currentUsername);
             localStorage.setItem('crm_username', currentUsername);
+            if (activeUserBadge) {
+                activeUserBadge.innerHTML = `<i class="fa-solid fa-user-shield text-blue-600 mr-2"></i> User: <b>${escapeHtml(currentUsername)}</b>`;
+            }
         }
-
-        document.getElementById('activeUserBadge').innerHTML = `<i class="fa-solid fa-user-shield text-blue-600 mr-2"></i> User: <b>${currentUsername}</b>`;
 
         // Dynamic local date calculation in YYYY-MM-DD format to prevent timezone offset bugs
         function getLocalDateString(dateObj) {
@@ -261,6 +272,10 @@
         }
 
         async function loadFollowUps() {
+            if (!currentUsername) {
+                showEmpty();
+                return;
+            }
             try {
                 const res = await fetch(`/api/followups/${encodeURIComponent(currentUsername)}`);
                 const data = await res.json();
@@ -477,6 +492,7 @@
         function handleLogout(e) {
             e.preventDefault();
             localStorage.clear();
+            sessionStorage.clear();
             showToast('Logged out successfully...', 'success');
             setTimeout(() => { window.location.href = '/'; }, 800);
         }
