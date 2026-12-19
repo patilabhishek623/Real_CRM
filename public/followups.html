@@ -2,7 +2,7 @@
 <html lang="en" class="h-full bg-slate-50/90">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Follow-Up Management - Real_Crm</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -43,37 +43,114 @@
             transition: all 0.2s ease-in-out;
         }
         .nav-link { transition: all 0.18s ease; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .safe-bottom { padding-bottom: calc(0.625rem + env(safe-area-inset-bottom, 0px)); }
     </style>
 </head>
-<body class="min-h-full text-slate-800 flex flex-col selection:bg-blue-600 selection:text-white relative pb-28 lg:pb-8">
+<body class="min-h-full text-slate-800 flex flex-col selection:bg-blue-600 selection:text-white relative pb-24 lg:pb-8 overflow-x-hidden">
 
     <!-- Ambient Background Accents -->
-    <div class="absolute inset-0 overflow-hidden pointer-events-none z-0">
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
         <div class="absolute -top-40 -left-40 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl"></div>
         <div class="absolute top-1/3 -right-40 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl"></div>
     </div>
 
+    <!-- Mobile Workspace Drawer Backdrop -->
+    <div id="mobileDrawerBackdrop" onclick="toggleMobileDrawer(false)" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden lg:hidden transition-opacity"></div>
+
+    <!-- Mobile Slide-Out Workspace Drawer (< lg) -->
+    <aside id="mobileDrawer" class="fixed top-0 left-0 bottom-0 w-[82vw] max-w-[310px] bg-white z-50 -translate-x-full transition-transform duration-200 ease-out lg:hidden flex flex-col justify-between p-4 shadow-2xl border-r border-slate-200 overflow-y-auto">
+        <div>
+            <div class="flex items-center justify-between px-2 pb-3 mb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Workspace Menu</p>
+                </div>
+                <button type="button" onclick="toggleMobileDrawer(false)" aria-label="Close menu" class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <div id="drawerUserBadge" class="mb-3 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 truncate"></div>
+
+            <nav class="space-y-1.5">
+                <a href="teammember.html" class="nav-link flex items-center gap-3 px-3.5 py-3 text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-semibold rounded-xl text-sm">
+                    <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 flex items-center justify-center text-xs"><i class="fa-solid fa-house"></i></span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="assignedmembertask.html" class="nav-link flex items-center gap-3 px-3.5 py-3 text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-semibold rounded-xl text-sm">
+                    <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 flex items-center justify-center text-xs"><i class="fa-solid fa-list-check"></i></span>
+                    <span class="truncate">Assigned Tasks</span>
+                    <span data-count="pending" class="ml-auto bg-amber-50 text-amber-700 text-xs font-bold px-2.5 py-0.5 rounded-full border border-amber-200">0</span>
+                </a>
+                <a href="followups.html" class="nav-link flex items-center gap-3 px-3.5 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold rounded-xl text-sm shadow-md shadow-blue-600/20">
+                    <span class="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center text-xs"><i class="fa-solid fa-calendar-days"></i></span>
+                    <span class="truncate">Follow Ups</span>
+                    <span data-count="followup" class="ml-auto bg-white/20 text-white text-xs font-bold px-2.5 py-0.5 rounded-full border border-white/25">0</span>
+                </a>
+                <a href="visits.html" class="nav-link flex items-center gap-3 px-3.5 py-3 text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-semibold rounded-xl text-sm">
+                    <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 flex items-center justify-center text-xs"><i class="fa-solid fa-map-location-dot"></i></span>
+                    <span class="truncate">Visits</span>
+                    <span data-count="visit" class="ml-auto bg-teal-50 text-teal-700 text-xs font-bold px-2.5 py-0.5 rounded-full border border-teal-200">0</span>
+                </a>
+                <a href="negotation.html" class="nav-link flex items-center gap-3 px-3.5 py-3 text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-semibold rounded-xl text-sm">
+                    <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 flex items-center justify-center text-xs"><i class="fa-solid fa-handshake"></i></span>
+                    <span class="truncate">Negotiation</span>
+                    <span data-count="negotiation" class="ml-auto bg-orange-50 text-orange-700 text-xs font-bold px-2.5 py-0.5 rounded-full border border-orange-200">0</span>
+                </a>
+                <a href="userdailylogin.html" class="nav-link flex items-center gap-3 px-3.5 py-3 text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-semibold rounded-xl text-sm">
+                    <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 flex items-center justify-center text-xs"><i class="fa-solid fa-business-time"></i></span>
+                    <span class="truncate">Daily Login</span>
+                </a>
+            </nav>
+        </div>
+
+        <!-- Mobile Monthly Target Progress Card -->
+        <div class="pt-4 mt-5 border-t border-slate-200/80">
+            <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 rounded-2xl p-4 text-white shadow-lg border border-slate-800">
+                <div class="flex items-center justify-between">
+                    <p class="text-[10px] uppercase font-bold tracking-wider text-emerald-400">Monthly Target</p>
+                    <i class="fa-solid fa-bullseye text-emerald-400/80 text-xs"></i>
+                </div>
+                <div class="flex items-baseline justify-between mt-2">
+                    <span data-target="percent" class="text-2xl font-black tracking-tight">0%</span>
+                    <span class="text-xs text-slate-300 font-medium">Goal: 50 Leads</span>
+                </div>
+                <div class="w-full bg-slate-800/90 rounded-full h-2 mt-3 overflow-hidden ring-1 ring-white/10">
+                    <div data-target="bar" class="bg-gradient-to-r from-emerald-500 via-emerald-400 to-teal-300 h-2 rounded-full transition-all duration-1000" style="width: 0%"></div>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-2.5 leading-snug">Tracked via verified call dispositions.</p>
+            </div>
+        </div>
+    </aside>
+
     <!-- Top Corporate Navigation Bar -->
-    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-50 shadow-xs">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
-            <div class="flex items-center space-x-3">
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40 shadow-xs">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
+            <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
+                <!-- Mobile Drawer Toggle -->
+                <button type="button" onclick="toggleMobileDrawer(true)" aria-label="Open workspace menu" class="lg:hidden w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center border border-slate-200 flex-shrink-0">
+                    <i class="fa-solid fa-bars text-base"></i>
+                </button>
+
                 <div class="w-10 h-10 sm:w-11 sm:h-11 bg-gradient-to-tr from-blue-600 to-indigo-600 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-blue-600/20 border border-blue-400/20 flex-shrink-0">
                     <i class="fa-solid fa-calendar-check text-base sm:text-lg"></i>
                 </div>
-                <div>
+                <div class="min-w-0">
                     <div class="flex items-center gap-1.5 sm:gap-2">
-                        <span class="text-base sm:text-xl font-black tracking-tight text-slate-900">Real_Crm</span>
-                        <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-blue-50 text-blue-700 rounded-md border border-blue-200">Follow-Ups</span>
+                        <span class="text-base sm:text-xl font-black tracking-tight text-slate-900 truncate">Real_Crm</span>
+                        <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-1.5 sm:px-2 py-0.5 bg-blue-50 text-blue-700 rounded-md border border-blue-200 flex-shrink-0">Follow-Ups</span>
                     </div>
-                    <span id="liveClock" class="text-[10px] sm:text-xs text-slate-500 font-medium">Synchronizing...</span>
+                    <span id="liveClock" class="text-[10px] sm:text-xs text-slate-500 font-medium block truncate">Synchronizing...</span>
                 </div>
             </div>
             
-            <div class="flex items-center gap-2 sm:gap-3">
+            <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
                 <span id="activeUserBadge" class="text-xs font-semibold bg-slate-100 text-slate-700 px-3 py-2 rounded-xl border border-slate-200 hidden sm:inline-flex items-center shadow-2xs"></span>
                 
                 <!-- Logout -->
-                <a href="/" onclick="handleLogout(event)" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs rounded-xl transition border border-rose-200 shadow-2xs cursor-pointer">
+                <a href="/" onclick="handleLogout(event)" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs rounded-xl transition border border-rose-200 shadow-2xs cursor-pointer min-h-[40px]">
                     <i class="fa-solid fa-right-from-bracket"></i>
                     <span class="hidden sm:inline">Logout</span>
                 </a>
@@ -106,7 +183,7 @@
                                 <i class="fa-solid fa-list-check"></i>
                             </span>
                             <span class="truncate">Assigned Tasks</span>
-                            <span id="sidebarPendingCount" class="ml-auto bg-amber-50 text-amber-700 text-xs font-bold px-2.5 py-0.5 rounded-full border border-amber-200">0</span>
+                            <span data-count="pending" id="sidebarPendingCount" class="ml-auto bg-amber-50 text-amber-700 text-xs font-bold px-2.5 py-0.5 rounded-full border border-amber-200">0</span>
                         </a>
                         
                         <a href="followups.html" class="nav-link flex items-center gap-3 px-3.5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold rounded-xl text-sm shadow-md shadow-blue-600/20 group">
@@ -114,7 +191,7 @@
                                 <i class="fa-solid fa-calendar-days"></i>
                             </span>
                             <span class="truncate">Follow Ups</span>
-                            <span id="sidebarFollowupCount" class="ml-auto bg-white/20 text-white text-xs font-bold px-2.5 py-0.5 rounded-full border border-white/25">0</span>
+                            <span data-count="followup" id="sidebarFollowupCount" class="ml-auto bg-white/20 text-white text-xs font-bold px-2.5 py-0.5 rounded-full border border-white/25">0</span>
                         </a>
                         
                         <a href="visits.html" class="nav-link flex items-center gap-3 px-3.5 py-2.5 text-slate-600 hover:bg-slate-100/90 hover:text-slate-900 font-semibold rounded-xl text-sm group">
@@ -122,7 +199,7 @@
                                 <i class="fa-solid fa-map-location-dot"></i>
                             </span>
                             <span class="truncate">Visits</span>
-                            <span id="sidebarVisitCount" class="ml-auto bg-teal-50 text-teal-700 text-xs font-bold px-2.5 py-0.5 rounded-full border border-teal-200">0</span>
+                            <span data-count="visit" id="sidebarVisitCount" class="ml-auto bg-teal-50 text-teal-700 text-xs font-bold px-2.5 py-0.5 rounded-full border border-teal-200">0</span>
                         </a>
                         
                         <a href="negotation.html" class="nav-link flex items-center gap-3 px-3.5 py-2.5 text-slate-600 hover:bg-slate-100/90 hover:text-slate-900 font-semibold rounded-xl text-sm group">
@@ -130,7 +207,7 @@
                                 <i class="fa-solid fa-handshake"></i>
                             </span>
                             <span class="truncate">Negotiation</span>
-                            <span id="sidebarNegotiationCount" class="ml-auto bg-orange-50 text-orange-700 text-xs font-bold px-2.5 py-0.5 rounded-full border border-orange-200">0</span>
+                            <span data-count="negotiation" id="sidebarNegotiationCount" class="ml-auto bg-orange-50 text-orange-700 text-xs font-bold px-2.5 py-0.5 rounded-full border border-orange-200">0</span>
                         </a>
                         
                         <a href="userdailylogin.html" class="nav-link flex items-center gap-3 px-3.5 py-2.5 text-slate-600 hover:bg-slate-100/90 hover:text-slate-900 font-semibold rounded-xl text-sm group">
@@ -151,11 +228,11 @@
                             <i class="fa-solid fa-bullseye text-emerald-400/80 text-xs"></i>
                         </div>
                         <div class="flex items-baseline justify-between mt-2">
-                            <span id="targetPercent" class="text-2xl font-black tracking-tight">0%</span>
+                            <span data-target="percent" id="targetPercent" class="text-2xl font-black tracking-tight">0%</span>
                             <span class="text-xs text-slate-300 font-medium">Goal: 50 Leads</span>
                         </div>
                         <div class="w-full bg-slate-800/90 rounded-full h-2 mt-3 overflow-hidden ring-1 ring-white/10">
-                            <div id="targetProgressBar" class="bg-gradient-to-r from-emerald-500 via-emerald-400 to-teal-300 h-2 rounded-full transition-all duration-1000" style="width: 0%"></div>
+                            <div data-target="bar" id="targetProgressBar" class="bg-gradient-to-r from-emerald-500 via-emerald-400 to-teal-300 h-2 rounded-full transition-all duration-1000" style="width: 0%"></div>
                         </div>
                         <p class="text-[11px] text-slate-400 mt-2.5 leading-snug">Tracked via verified call dispositions.</p>
                     </div>
@@ -179,20 +256,20 @@
             </div>
 
             <!-- Filter Tabs & Search Bar Header -->
-            <div class="corporate-card rounded-2xl p-3.5 sm:p-6 space-y-4">
+            <div class="corporate-card rounded-2xl p-3 sm:p-6 space-y-4">
                 <div class="flex flex-col gap-3">
-                    <!-- Professional Segmented Filter Tabs -->
-                    <div class="grid grid-cols-2 sm:flex sm:items-center gap-1.5 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
-                        <button onclick="filterTab('lapsed')" id="tab-lapsed" class="tab-btn py-2.5 px-3 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition text-center">Lapsed (<span id="count-lapsed">0</span>)</button>
-                        <button onclick="filterTab('today')" id="tab-today" class="tab-btn py-2.5 px-3 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition text-center">Today (<span id="count-today">0</span>)</button>
-                        <button onclick="filterTab('tomorrow')" id="tab-tomorrow" class="tab-btn py-2.5 px-3 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition text-center">Tomorrow (<span id="count-tomorrow">0</span>)</button>
-                        <button onclick="filterTab('upcoming')" id="tab-upcoming" class="tab-btn py-2.5 px-3 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition text-center">Upcoming (<span id="count-upcoming">0</span>)</button>
+                    <!-- Mobile-Friendly Filter Tabs (Scrollable on tiny screens, grid/flex on larger) -->
+                    <div class="flex sm:grid sm:grid-cols-4 overflow-x-auto no-scrollbar gap-1.5 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
+                        <button type="button" onclick="filterTab('lapsed')" id="tab-lapsed" class="tab-btn flex-shrink-0 min-h-[40px] py-2.5 px-3.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition text-center whitespace-nowrap">Lapsed (<span id="count-lapsed">0</span>)</button>
+                        <button type="button" onclick="filterTab('today')" id="tab-today" class="tab-btn flex-shrink-0 min-h-[40px] py-2.5 px-3.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition text-center whitespace-nowrap">Today (<span id="count-today">0</span>)</button>
+                        <button type="button" onclick="filterTab('tomorrow')" id="tab-tomorrow" class="tab-btn flex-shrink-0 min-h-[40px] py-2.5 px-3.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition text-center whitespace-nowrap">Tomorrow (<span id="count-tomorrow">0</span>)</button>
+                        <button type="button" onclick="filterTab('upcoming')" id="tab-upcoming" class="tab-btn flex-shrink-0 min-h-[40px] py-2.5 px-3.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition text-center whitespace-nowrap">Upcoming (<span id="count-upcoming">0</span>)</button>
                     </div>
 
                     <!-- Search Input -->
                     <div class="relative w-full">
                         <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                        <input type="text" id="searchInput" oninput="handleSearch()" placeholder="Search by lead name, phone number, or remark..." class="w-full pl-10 pr-3.5 py-3 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 focus:bg-white transition shadow-2xs">
+                        <input type="text" id="searchInput" oninput="handleSearch()" placeholder="Search by lead name, phone number, or remark..." class="w-full pl-10 pr-3.5 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm sm:text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 focus:bg-white transition shadow-2xs">
                     </div>
                 </div>
 
@@ -215,16 +292,12 @@
                                 <th class="px-4.5 py-3 text-center text-[11px] font-bold text-slate-600 uppercase tracking-wider">Action</th>
                             </tr>
                         </thead>
-                        <tbody id="followupsTableBody" class="divide-y divide-slate-200">
-                            <!-- Rows injected dynamically -->
-                        </tbody>
+                        <tbody id="followupsTableBody" class="divide-y divide-slate-200"></tbody>
                     </table>
                 </div>
 
-                <!-- Mobile Card Feed View (Optimized for Mobile Touch Experience) -->
-                <div id="mobileCardContainer" class="block md:hidden space-y-3.5">
-                    <!-- Mobile Cards Injected Dynamically -->
-                </div>
+                <!-- Mobile Card Feed View -->
+                <div id="mobileCardContainer" class="block md:hidden space-y-3.5"></div>
 
                 <!-- Empty State -->
                 <div id="emptyState" class="hidden text-center py-16 text-slate-400 text-xs">
@@ -238,34 +311,49 @@
     </div>
 
     <!-- Mobile Sticky Bottom Navigation Bar (Mobile & Tablet < lg) -->
-    <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-2.5 z-50 flex items-center justify-around shadow-lg">
-        <a href="teammember.html" class="flex flex-col items-center text-slate-500 hover:text-slate-900 font-medium text-[10px] gap-1">
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 pt-2.5 safe-bottom z-40 flex items-center justify-around shadow-lg">
+        <a href="teammember.html" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] text-slate-500 hover:text-slate-900 font-medium text-[10px] gap-1">
             <i class="fa-solid fa-house text-base"></i>
             <span>Dashboard</span>
         </a>
-        <a href="assignedmembertask.html" class="flex flex-col items-center text-slate-500 hover:text-slate-900 font-medium text-[10px] gap-1">
+        <a href="assignedmembertask.html" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] text-slate-500 hover:text-slate-900 font-medium text-[10px] gap-1">
             <i class="fa-solid fa-list-check text-base"></i>
             <span>Tasks</span>
         </a>
-        <a href="followups.html" class="flex flex-col items-center text-blue-600 font-bold text-[10px] gap-1">
+        <a href="followups.html" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] text-blue-600 font-bold text-[10px] gap-1">
             <i class="fa-solid fa-calendar-days text-base"></i>
             <span>Follow-ups</span>
         </a>
-        <a href="visits.html" class="flex flex-col items-center text-slate-500 hover:text-slate-900 font-medium text-[10px] gap-1">
+        <a href="visits.html" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] text-slate-500 hover:text-slate-900 font-medium text-[10px] gap-1">
             <i class="fa-solid fa-map-location-dot text-base"></i>
             <span>Visits</span>
         </a>
-        <a href="negotation.html" class="flex flex-col items-center text-slate-500 hover:text-slate-900 font-medium text-[10px] gap-1">
+        <a href="negotation.html" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] text-slate-500 hover:text-slate-900 font-medium text-[10px] gap-1">
             <i class="fa-solid fa-handshake text-base"></i>
             <span>Negotiation</span>
         </a>
     </nav>
 
     <!-- Toast Notification Container -->
-    <div id="toastContainer" class="fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <div id="toastContainer" class="fixed bottom-24 lg:bottom-6 right-3 sm:right-6 z-50 flex flex-col gap-2 pointer-events-none max-w-[calc(100vw-1.5rem)]"></div>
 
     <!-- JavaScript Controller -->
     <script>
+        function toggleMobileDrawer(open) {
+            const drawer = document.getElementById('mobileDrawer');
+            const backdrop = document.getElementById('mobileDrawerBackdrop');
+            if (!drawer || !backdrop) return;
+            if (open) {
+                backdrop.classList.remove('hidden');
+                requestAnimationFrame(() => drawer.classList.remove('-translate-x-full'));
+                document.body.classList.add('overflow-hidden');
+            } else {
+                drawer.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
+                document.body.classList.remove('overflow-hidden');
+            }
+        }
+
         // Live Clock
         function updateClock() {
             const now = new Date();
@@ -283,22 +371,22 @@
             localStorage.getItem('username');
 
         const activeUserBadge = document.getElementById('activeUserBadge');
+        const drawerUserBadge = document.getElementById('drawerUserBadge');
 
         if (!currentUsername) {
-            if (activeUserBadge) {
-                activeUserBadge.innerHTML = `<i class="fa-solid fa-user-slash text-rose-600 mr-2"></i> No active session`;
-            }
+            const noSessionHtml = `<i class="fa-solid fa-user-slash text-rose-600 mr-2"></i> No active session`;
+            if (activeUserBadge) activeUserBadge.innerHTML = noSessionHtml;
+            if (drawerUserBadge) drawerUserBadge.innerHTML = noSessionHtml;
             showToast('No active session found. Redirecting to login...', 'error');
             setTimeout(() => { window.location.href = '/'; }, 1000);
         } else {
             sessionStorage.setItem('crm_username', currentUsername);
             localStorage.setItem('crm_username', currentUsername);
-            if (activeUserBadge) {
-                activeUserBadge.innerHTML = `<i class="fa-solid fa-user-shield text-blue-600 mr-2"></i> User: <b>${escapeHtml(currentUsername)}</b>`;
-            }
+            const userHtml = `<i class="fa-solid fa-user-shield text-blue-600 mr-2"></i> User: <b>${escapeHtml(currentUsername)}</b>`;
+            if (activeUserBadge) activeUserBadge.innerHTML = userHtml;
+            if (drawerUserBadge) drawerUserBadge.innerHTML = userHtml;
         }
 
-        // Dynamic local date calculation in YYYY-MM-DD format to prevent timezone offset bugs
         function getLocalDateString(dateObj) {
             const year = dateObj.getFullYear();
             const month = String(dateObj.getMonth() + 1).padStart(2, '0');
@@ -313,11 +401,17 @@
         const TODAY_STR = getLocalDateString(todayObj);
         const TOMORROW_STR = getLocalDateString(tomorrowObj);
 
-        // Display readable benchmark date in banner
         document.getElementById('benchmarkDisplay').textContent = formatDateReadable(TODAY_STR);
 
         let rawFollowUps = [];
         let currentFilter = 'today';
+
+        function setCountGroup(key, val) {
+            if (val === undefined || val === null) return;
+            document.querySelectorAll(`[data-count="${key}"]`).forEach(el => {
+                el.textContent = val;
+            });
+        }
 
         function formatDateReadable(dateStr) {
             if (!dateStr) return 'N/A';
@@ -344,22 +438,16 @@
                 const data = await res.json();
                 if (!data || !data.success) return;
 
-                const setText = (id, val) => {
-                    const el = document.getElementById(id);
-                    if (el && val !== undefined && val !== null) el.textContent = val;
-                };
-
-                setText('sidebarPendingCount', data.pendingTasks ?? data.assignedTasks ?? 0);
-                setText('sidebarFollowupCount', data.followups ?? rawFollowUps.length);
-                setText('sidebarVisitCount', data.visits ?? 0);
-                setText('sidebarNegotiationCount', data.negotiations ?? 0);
+                setCountGroup('pending', data.pendingTasks ?? data.assignedTasks ?? 0);
+                setCountGroup('followup', data.followups ?? rawFollowUps.length);
+                setCountGroup('visit', data.visits ?? 0);
+                setCountGroup('negotiation', data.negotiations ?? 0);
 
                 const verifiedLeads = Number(data.verifiedLeads ?? data.closedLeads ?? 0);
                 const goal = 50;
                 const pct = Math.min(100, Math.round((verifiedLeads / goal) * 100));
-                setText('targetPercent', `${pct}%`);
-                const bar = document.getElementById('targetProgressBar');
-                if (bar) bar.style.width = `${pct}%`;
+                document.querySelectorAll('[data-target="percent"]').forEach(el => { el.textContent = `${pct}%`; });
+                document.querySelectorAll('[data-target="bar"]').forEach(el => { el.style.width = `${pct}%`; });
             } catch (_) {
                 // Keep defaults when summary endpoint is optional
             }
@@ -380,8 +468,7 @@
                         const uniqueId = item.taskId || item._id || item.id || '';
                         return { ...item, uniqueId, category };
                     });
-                    const sidebarFollowupEl = document.getElementById('sidebarFollowupCount');
-                    if (sidebarFollowupEl) sidebarFollowupEl.textContent = rawFollowUps.length;
+                    setCountGroup('followup', rawFollowUps.length);
                     updateCounts();
                     filterTab(currentFilter);
                 } else {
@@ -403,7 +490,6 @@
             if (fDate < TODAY_STR) return 'lapsed';
             if (fDate === TODAY_STR) return 'today';
             if (fDate === TOMORROW_STR) return 'tomorrow';
-            
             return 'upcoming';
         }
 
@@ -425,11 +511,11 @@
             currentFilter = type;
 
             document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.className = "tab-btn py-2.5 px-3 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition text-center";
+                btn.className = "tab-btn flex-shrink-0 min-h-[40px] py-2.5 px-3.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition text-center whitespace-nowrap";
             });
             const activeBtn = document.getElementById(`tab-${type}`);
             if (activeBtn) {
-                activeBtn.className = "tab-btn py-2.5 px-3 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm transition text-center border border-slate-200";
+                activeBtn.className = "tab-btn flex-shrink-0 min-h-[40px] py-2.5 px-3.5 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm transition text-center border border-slate-200 whitespace-nowrap";
             }
 
             applyFiltersAndSearch();
@@ -506,24 +592,24 @@
                 return `
                     <div class="p-4 bg-white rounded-2xl border border-slate-200/90 shadow-sm space-y-3">
                         <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
-                            <div>
+                            <div class="min-w-0">
                                 <span class="text-[9px] uppercase font-bold tracking-wider text-slate-400 block">Lead Name</span>
-                                <h3 class="font-bold text-slate-900 text-sm tracking-tight mt-0.5">${escapeHtml(item.name)}</h3>
+                                <h3 class="font-bold text-slate-900 text-sm tracking-tight mt-0.5 truncate">${escapeHtml(item.name)}</h3>
                             </div>
-                            <div>${badge}</div>
+                            <div class="flex-shrink-0">${badge}</div>
                         </div>
 
                         <div class="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-100/80">
-                            <div>
+                            <div class="min-w-0">
                                 <span class="text-[9px] uppercase font-bold tracking-wider text-slate-400 block">Contact Number</span>
-                                <a href="tel:${escapeHtml(item.contactNumber)}" class="text-xs font-bold text-blue-600 flex items-center gap-1 mt-0.5 hover:underline">
-                                    <i class="fa-solid fa-phone text-[10px]"></i> ${escapeHtml(item.contactNumber || 'N/A')}
+                                <a href="tel:${escapeHtml(item.contactNumber)}" class="text-xs font-bold text-blue-600 flex items-center gap-1 mt-0.5 hover:underline truncate">
+                                    <i class="fa-solid fa-phone text-[10px] flex-shrink-0"></i> ${escapeHtml(item.contactNumber || 'N/A')}
                                 </a>
                             </div>
-                            <div>
+                            <div class="min-w-0">
                                 <span class="text-[9px] uppercase font-bold tracking-wider text-slate-400 block">Callback Schedule</span>
                                 <div class="text-xs font-bold text-slate-800 mt-0.5">
-                                    <div>${escapeHtml(formattedDate)}</div>
+                                    <div class="truncate">${escapeHtml(formattedDate)}</div>
                                     <div class="text-[10px] text-slate-500 font-medium">${escapeHtml(item.followUpTime || 'Anytime')}</div>
                                 </div>
                             </div>
@@ -531,11 +617,11 @@
 
                         <div class="text-xs text-slate-600 space-y-0.5">
                             <span class="text-[9px] uppercase font-bold tracking-wider text-slate-400 block">Latest Remark</span>
-                            <p class="text-slate-700 italic bg-slate-50/50 p-2 rounded-lg border border-slate-100">${escapeHtml(item.remark || 'No remark logged')}</p>
+                            <p class="text-slate-700 italic bg-slate-50/50 p-2 rounded-lg border border-slate-100 break-words">${escapeHtml(item.remark || 'No remark logged')}</p>
                         </div>
 
-                        <div class="pt-1 flex items-center justify-end">
-                            <a href="lead-response.html?username=${encodeURIComponent(currentUsername)}&taskId=${targetId}" class="w-full text-center py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs transition shadow-sm flex items-center justify-center gap-2">
+                        <div class="pt-1">
+                            <a href="lead-response.html?username=${encodeURIComponent(currentUsername)}&taskId=${targetId}" class="w-full min-h-[44px] py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs transition shadow-sm flex items-center justify-center gap-2">
                                 <i class="fa-solid fa-headset"></i> Call Action
                             </a>
                         </div>
